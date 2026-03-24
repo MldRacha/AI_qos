@@ -57,7 +57,7 @@ def run_cleanup(
         cutoff_anomaly = now - timedelta(days=anomaly_days)
         n_anomalies = (
             db.query(AnomalyModel)
-            .filter(AnomalyModel.detected_at < cutoff_anomaly)
+            .filter(AnomalyModel.created_at < cutoff_anomaly)
             .delete(synchronize_session=False)
         )
         summary["anomalies_deleted"] = n_anomalies
@@ -67,7 +67,7 @@ def run_cleanup(
         cutoff_logs = now - timedelta(days=log_days)
         n_logs = (
             db.query(SystemLogModel)
-            .filter(SystemLogModel.created_at < cutoff_logs)
+            .filter(SystemLogModel.timestamp < cutoff_logs)
             .delete(synchronize_session=False)
         )
         summary["system_logs_deleted"] = n_logs
