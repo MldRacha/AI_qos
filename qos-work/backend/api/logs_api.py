@@ -73,11 +73,11 @@ async def post_agent_log(
     try:
         db_log = SystemLogModel(
             id=generate_uuid(),
-            log_type=log_entry.category or "agent",
+            level=level,
             message=f"[{log_entry.agent_id}] {log_entry.message}",
-            severity=level,
+            module=log_entry.category or "agent",
             agent_id=log_entry.agent_id,
-            created_at=datetime.utcnow(),
+            timestamp=datetime.utcnow(),
         )
         db.add(db_log)
         db.commit()
