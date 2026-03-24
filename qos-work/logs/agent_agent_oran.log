@@ -1,0 +1,316 @@
+2026-03-22 15:33:32,514 [INFO] __main__: Starting edge agent: agent_oran at Oran,Algeria
+2026-03-22 15:33:32,515 [INFO] __main__: API endpoint: http://backend:8000/api/metrics
+2026-03-22 15:33:32,517 [INFO] __main__: Collection interval: 10s
+2026-03-22 15:33:32,520 [INFO] __main__: Heartbeat thread started
+2026-03-22 15:33:32,551 [INFO] __main__: Agent agent_oran registered successfully
+2026-03-22 15:33:32 [INFO] [connection] Agent started at Oran,Algeria
+2026-03-22 15:33:44,421 [INFO] __main__: Metric sent successfully: agent_oran @ 1774193612
+2026-03-22 15:34:06,246 [INFO] __main__: Metric sent successfully: agent_oran @ 1774193634
+2026-03-22 15:34:28,081 [INFO] __main__: Metric sent successfully: agent_oran @ 1774193656
+2026-03-22 15:34:49,954 [INFO] __main__: Metric sent successfully: agent_oran @ 1774193678
+2026-03-22 15:35:11,953 [INFO] __main__: Metric sent successfully: agent_oran @ 1774193699
+2026-03-22 15:35:34,222 [INFO] __main__: Metric sent successfully: agent_oran @ 1774193721
+2026-03-22 15:35:56,051 [INFO] __main__: Metric sent successfully: agent_oran @ 1774193744
+2026-03-22 15:36:18,153 [INFO] __main__: Metric sent successfully: agent_oran @ 1774193766
+2026-03-22 15:36:40,136 [INFO] __main__: Metric sent successfully: agent_oran @ 1774193788
+2026-03-22 15:37:02,087 [INFO] __main__: Metric sent successfully: agent_oran @ 1774193810
+2026-03-22 15:37:24,443 [INFO] __main__: Metric sent successfully: agent_oran @ 1774193832
+2026-03-22 15:37:46,815 [INFO] __main__: Metric sent successfully: agent_oran @ 1774193854
+2026-03-22 15:38:08,672 [INFO] __main__: Metric sent successfully: agent_oran @ 1774193876
+2026-03-22 15:38:30,907 [INFO] __main__: Metric sent successfully: agent_oran @ 1774193898
+2026-03-22 15:38:52,932 [INFO] __main__: Metric sent successfully: agent_oran @ 1774193920
+2026-03-22 15:39:15,196 [INFO] __main__: Metric sent successfully: agent_oran @ 1774193942
+2026-03-22 15:39:37,070 [INFO] __main__: Metric sent successfully: agent_oran @ 1774193965
+2026-03-22 15:39:59,115 [INFO] __main__: Metric sent successfully: agent_oran @ 1774193987
+2026-03-22 15:40:21,144 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194009
+2026-03-22 15:40:43,047 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194031
+2026-03-22 15:41:04,939 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194053
+2026-03-22 15:41:26,890 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194074
+2026-03-22 15:41:48,788 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194096
+2026-03-22 15:42:10,608 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194118
+2026-03-22 15:42:32,548 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194140
+2026-03-22 15:42:54,546 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194162
+2026-03-22 15:43:16,417 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194184
+2026-03-22 15:43:38,265 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194206
+2026-03-22 15:44:00,158 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194228
+2026-03-22 15:44:22,018 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194250
+2026-03-22 15:44:43,903 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194272
+2026-03-22 15:45:05,884 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194293
+2026-03-22 15:45:27,895 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194315
+2026-03-22 15:45:49,872 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194337
+2026-03-22 15:46:12,137 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194359
+2026-03-22 15:46:34,263 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194382
+2026-03-22 15:46:56,769 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194404
+2026-03-22 15:47:19,040 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194426
+2026-03-22 15:47:41,143 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194449
+2026-03-22 15:48:03,444 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194471
+2026-03-22 15:48:25,471 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194493
+2026-03-22 15:48:47,336 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194515
+2026-03-22 15:49:09,464 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194537
+2026-03-22 15:49:31,600 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194559
+2026-03-22 15:49:53,536 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194581
+2026-03-22 15:50:15,589 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194603
+2026-03-22 15:50:37,642 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194625
+2026-03-22 15:50:59,558 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194647
+2026-03-22 15:51:21,505 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194669
+2026-03-22 15:51:45,752 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194691
+2026-03-22 15:52:08,367 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194715
+2026-03-22 15:52:30,429 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194738
+2026-03-22 15:52:53,561 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194760
+2026-03-22 15:53:15,724 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194783
+2026-03-22 15:53:38,575 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194805
+2026-03-22 15:54:00,469 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194828
+2026-03-22 15:54:22,717 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194850
+2026-03-22 15:54:44,694 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194872
+2026-03-22 15:55:06,570 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194894
+2026-03-22 15:55:28,508 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194916
+2026-03-22 15:55:50,355 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194938
+2026-03-22 15:56:12,369 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194960
+2026-03-22 15:56:34,202 [INFO] __main__: Metric sent successfully: agent_oran @ 1774194982
+2026-03-22 15:56:56,052 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195004
+2026-03-22 15:57:18,102 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195026
+2026-03-22 15:57:40,039 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195048
+2026-03-22 15:58:02,208 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195070
+2026-03-22 15:58:24,171 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195092
+2026-03-22 15:58:46,398 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195114
+2026-03-22 15:59:08,414 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195136
+2026-03-22 15:59:30,291 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195158
+2026-03-22 15:59:52,330 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195180
+2026-03-22 16:00:14,237 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195202
+2026-03-22 16:00:36,199 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195224
+2026-03-22 16:00:58,306 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195246
+2026-03-22 16:01:20,559 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195268
+2026-03-22 16:01:42,374 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195290
+2026-03-22 16:02:04,197 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195312
+2026-03-22 16:02:26,028 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195334
+2026-03-22 16:02:47,850 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195356
+2026-03-22 16:03:09,674 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195377
+2026-03-22 16:03:31,481 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195399
+2026-03-22 16:03:54,178 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195421
+2026-03-22 16:04:16,005 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195444
+2026-03-22 16:04:37,825 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195466
+2026-03-22 16:04:59,640 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195487
+2026-03-22 16:05:21,460 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195509
+2026-03-22 16:05:43,278 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195531
+2026-03-22 16:06:05,121 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195553
+2026-03-22 16:06:26,956 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195575
+2026-03-22 16:06:49,749 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195596
+2026-03-22 16:07:11,600 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195619
+2026-03-22 16:07:33,426 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195641
+2026-03-22 16:07:55,250 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195663
+2026-03-22 16:08:17,067 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195685
+2026-03-22 16:08:38,889 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195707
+2026-03-22 16:09:00,729 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195728
+2026-03-22 16:09:23,551 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195750
+2026-03-22 16:09:45,375 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195773
+2026-03-22 16:10:07,187 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195795
+2026-03-22 16:10:29,019 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195817
+2026-03-22 16:10:50,902 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195839
+2026-03-22 16:11:12,835 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195860
+2026-03-22 16:11:34,773 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195882
+2026-03-22 16:11:56,615 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195904
+2026-03-22 16:12:18,468 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195926
+2026-03-22 16:12:40,287 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195948
+2026-03-22 16:13:02,124 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195970
+2026-03-22 16:13:23,956 [INFO] __main__: Metric sent successfully: agent_oran @ 1774195992
+2026-03-22 16:13:46,881 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196013
+2026-03-22 16:14:09,236 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196036
+2026-03-22 16:14:31,490 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196059
+2026-03-22 16:14:54,763 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196081
+2026-03-22 16:15:16,615 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196104
+2026-03-22 16:15:38,466 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196126
+2026-03-22 16:16:00,323 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196148
+2026-03-22 16:16:22,199 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196170
+2026-03-22 16:16:44,298 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196192
+2026-03-22 16:17:06,169 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196214
+2026-03-22 16:17:28,017 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196236
+2026-03-22 16:17:49,870 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196258
+2026-03-22 16:18:11,718 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196279
+2026-03-22 16:18:33,742 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196301
+2026-03-22 16:18:55,569 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196323
+2026-03-22 16:19:17,424 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196345
+2026-03-22 16:19:39,266 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196367
+2026-03-22 16:20:02,082 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196389
+2026-03-22 16:20:23,942 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196412
+2026-03-22 16:20:45,851 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196433
+2026-03-22 16:21:07,699 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196455
+2026-03-22 16:21:29,546 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196477
+2026-03-22 16:21:52,343 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196499
+2026-03-22 16:22:14,511 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196522
+2026-03-22 16:22:36,900 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196544
+2026-03-22 16:22:59,153 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196566
+2026-03-22 16:23:21,412 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196589
+2026-03-22 16:23:43,294 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196611
+2026-03-22 16:24:05,227 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196633
+2026-03-22 16:24:27,518 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196655
+2026-03-22 16:24:49,642 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196677
+2026-03-22 16:25:11,734 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196699
+2026-03-22 16:25:34,012 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196721
+2026-03-22 16:25:56,194 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196744
+2026-03-22 16:26:18,490 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196766
+2026-03-22 16:26:40,557 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196788
+2026-03-22 16:27:02,782 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196810
+2026-03-22 16:27:24,621 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196832
+2026-03-22 16:27:46,784 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196854
+2026-03-22 16:28:08,631 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196876
+2026-03-22 16:28:30,493 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196898
+2026-03-22 16:28:52,332 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196920
+2026-03-22 16:29:14,383 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196942
+2026-03-22 16:29:36,274 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196964
+2026-03-22 16:29:58,526 [INFO] __main__: Metric sent successfully: agent_oran @ 1774196986
+2026-03-22 16:30:20,447 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197008
+2026-03-22 16:30:42,426 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197030
+2026-03-22 16:31:04,382 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197052
+2026-03-22 16:31:26,509 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197074
+2026-03-22 16:31:48,519 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197096
+2026-03-22 16:32:10,575 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197118
+2026-03-22 16:32:32,893 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197140
+2026-03-22 16:32:54,836 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197162
+2026-03-22 16:33:16,717 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197184
+2026-03-22 16:33:38,700 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197206
+2026-03-22 16:34:00,535 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197228
+2026-03-22 16:34:05,294 [INFO] __main__: Received signal 15, shutting down gracefully...
+2026-03-22 16:34:05,438 [INFO] __main__: Stopping Edge Agent...
+2026-03-22 16:34:05,461 [INFO] __main__: Edge agent stopped
+2026-03-22 16:34:31,122 [INFO] __main__: Starting edge agent: agent_oran at Oran,Algeria
+2026-03-22 16:34:31,124 [INFO] __main__: API endpoint: http://backend:8000/api/metrics
+2026-03-22 16:34:31,126 [INFO] __main__: Collection interval: 10s
+2026-03-22 16:34:31,129 [INFO] __main__: Heartbeat thread started
+2026-03-22 16:34:31,182 [INFO] __main__: Agent agent_oran registered successfully
+2026-03-22 16:34:31 [INFO] [connection] Agent started at Oran,Algeria
+2026-03-22 16:34:43,568 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197271
+2026-03-22 16:35:05,416 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197293
+2026-03-22 16:35:27,310 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197315
+2026-03-22 16:35:49,159 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197337
+2026-03-22 16:36:10,987 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197359
+2026-03-22 16:36:32,836 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197380
+2026-03-22 16:36:54,784 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197402
+2026-03-22 16:37:16,778 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197424
+2026-03-22 16:37:38,719 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197446
+2026-03-22 16:38:00,850 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197468
+2026-03-22 16:38:22,902 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197490
+2026-03-22 16:38:40,045 [INFO] __main__: Received signal 15, shutting down gracefully...
+2026-03-22 16:38:40,049 [INFO] __main__: Stopping Edge Agent...
+2026-03-22 16:38:40,058 [INFO] __main__: Edge agent stopped
+2026-03-22 16:43:51,083 [INFO] __main__: Starting edge agent: agent_oran at Oran,Algeria
+2026-03-22 16:43:51,085 [INFO] __main__: API endpoint: http://backend:8000/api/metrics
+2026-03-22 16:43:51,086 [INFO] __main__: Collection interval: 10s
+2026-03-22 16:43:51,089 [INFO] __main__: Heartbeat thread started
+2026-03-22 16:43:51,131 [INFO] __main__: Agent agent_oran registered successfully
+2026-03-22 16:43:51 [INFO] [connection] Agent started at Oran,Algeria
+2026-03-22 16:44:03,238 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197831
+2026-03-22 16:44:25,078 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197853
+2026-03-22 16:44:46,887 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197875
+2026-03-22 16:45:08,751 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197896
+2026-03-22 16:45:30,821 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197918
+2026-03-22 16:45:52,673 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197940
+2026-03-22 16:46:14,580 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197962
+2026-03-22 16:46:36,592 [INFO] __main__: Metric sent successfully: agent_oran @ 1774197984
+2026-03-22 16:46:58,601 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198006
+2026-03-22 16:47:20,609 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198028
+2026-03-22 16:47:42,536 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198050
+2026-03-22 16:48:05,002 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198072
+2026-03-22 16:48:27,899 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198095
+2026-03-22 16:48:49,870 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198117
+2026-03-22 16:49:11,933 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198139
+2026-03-22 16:49:33,904 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198161
+2026-03-22 16:49:56,827 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198183
+2026-03-22 16:50:18,738 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198206
+2026-03-22 16:50:40,648 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198228
+2026-03-22 16:51:02,594 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198250
+2026-03-22 16:51:25,456 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198272
+2026-03-22 16:51:47,552 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198295
+2026-03-22 16:52:09,479 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198317
+2026-03-22 16:52:31,318 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198339
+2026-03-22 16:52:54,078 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198361
+2026-03-22 16:53:15,984 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198384
+2026-03-22 16:53:37,840 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198405
+2026-03-22 16:53:59,744 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198427
+2026-03-22 16:54:21,820 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198449
+2026-03-22 16:54:43,804 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198471
+2026-03-22 16:55:05,802 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198493
+2026-03-22 16:55:27,642 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198515
+2026-03-22 16:55:49,570 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198537
+2026-03-22 16:56:11,433 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198559
+2026-03-22 16:56:33,298 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198581
+2026-03-22 16:56:55,149 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198603
+2026-03-22 16:57:17,036 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198625
+2026-03-22 16:57:38,935 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198647
+2026-03-22 16:58:00,760 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198668
+2026-03-22 16:58:22,628 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198690
+2026-03-22 16:58:44,459 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198712
+2026-03-22 16:59:06,287 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198734
+2026-03-22 16:59:28,343 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198756
+2026-03-22 16:59:50,228 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198778
+2026-03-22 17:00:12,155 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198800
+2026-03-22 17:00:34,028 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198822
+2026-03-22 17:00:56,109 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198844
+2026-03-22 17:01:18,014 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198866
+2026-03-22 17:01:40,382 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198888
+2026-03-22 17:02:02,703 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198910
+2026-03-22 17:02:25,743 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198932
+2026-03-22 17:02:47,654 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198955
+2026-03-22 17:03:09,753 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198977
+2026-03-22 17:03:31,713 [INFO] __main__: Metric sent successfully: agent_oran @ 1774198999
+2026-03-22 17:03:53,609 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199021
+2026-03-22 17:04:16,525 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199043
+2026-03-22 17:05:17,882 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199066
+2026-03-22 17:05:40,341 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199127
+2026-03-22 17:06:02,225 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199150
+2026-03-22 17:06:24,100 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199172
+2026-03-22 17:06:46,006 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199194
+2026-03-22 17:07:08,930 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199216
+2026-03-22 17:07:31,900 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199238
+2026-03-22 17:07:53,848 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199261
+2026-03-22 17:08:15,860 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199283
+2026-03-22 17:08:37,759 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199305
+2026-03-22 17:08:59,655 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199327
+2026-03-22 17:09:21,569 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199349
+2026-03-22 17:09:43,431 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199371
+2026-03-22 17:10:05,596 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199393
+2026-03-22 17:10:18,467 [INFO] __main__: Received signal 15, shutting down gracefully...
+2026-03-22 17:10:18,479 [INFO] __main__: Stopping Edge Agent...
+2026-03-22 17:10:18,488 [INFO] __main__: Edge agent stopped
+2026-03-22 17:10:53,280 [INFO] __main__: Starting edge agent: agent_oran at Oran,Algeria
+2026-03-22 17:10:53,282 [INFO] __main__: API endpoint: http://backend:8000/api/metrics
+2026-03-22 17:10:53,283 [INFO] __main__: Collection interval: 10s
+2026-03-22 17:10:53,286 [INFO] __main__: Heartbeat thread started
+2026-03-22 17:10:53,316 [INFO] __main__: Agent agent_oran registered successfully
+2026-03-22 17:10:53 [INFO] [connection] Agent started at Oran,Algeria
+2026-03-22 17:11:05,242 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199453
+2026-03-22 17:11:27,104 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199475
+2026-03-22 17:11:48,957 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199497
+2026-03-22 17:12:10,943 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199518
+2026-03-22 17:12:32,819 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199540
+2026-03-22 17:12:54,704 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199562
+2026-03-22 17:13:16,588 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199584
+2026-03-22 17:13:38,526 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199606
+2026-03-22 17:14:00,451 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199628
+2026-03-22 17:14:22,556 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199650
+2026-03-22 17:14:44,449 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199672
+2026-03-22 17:15:06,377 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199694
+2026-03-22 17:15:30,221 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199716
+2026-03-22 17:15:52,126 [INFO] __main__: Metric sent successfully: agent_oran @ 1774199740
+2026-03-22 17:16:12,490 [INFO] __main__: Received signal 15, shutting down gracefully...
+2026-03-22 17:16:12,498 [INFO] __main__: Stopping Edge Agent...
+2026-03-22 17:16:12,502 [INFO] __main__: Edge agent stopped
+2026-03-22 17:49:20,933 [INFO] __main__: Starting edge agent: agent_oran at Oran,Algeria
+2026-03-22 17:49:20,934 [INFO] __main__: API endpoint: http://backend:8000/api/metrics
+2026-03-22 17:49:20,935 [INFO] __main__: Collection interval: 10s
+2026-03-22 17:49:20,938 [INFO] __main__: Heartbeat thread started
+2026-03-22 17:49:20,973 [INFO] __main__: Agent agent_oran registered successfully
+2026-03-22 17:49:21 [INFO] [connection] Agent started at Oran,Algeria
+2026-03-22 17:49:33,036 [INFO] __main__: Metric sent successfully: agent_oran @ 1774201761
+2026-03-22 17:49:55,567 [INFO] __main__: Metric sent successfully: agent_oran @ 1774201783
+2026-03-22 17:50:17,682 [INFO] __main__: Metric sent successfully: agent_oran @ 1774201805
+2026-03-22 17:50:40,126 [INFO] __main__: Metric sent successfully: agent_oran @ 1774201827
+2026-03-22 17:51:02,438 [INFO] __main__: Metric sent successfully: agent_oran @ 1774201850
+2026-03-22 17:51:24,668 [INFO] __main__: Metric sent successfully: agent_oran @ 1774201872
+2026-03-22 17:51:47,049 [INFO] __main__: Metric sent successfully: agent_oran @ 1774201894
+2026-03-22 17:52:09,160 [INFO] __main__: Metric sent successfully: agent_oran @ 1774201917
+2026-03-22 17:52:31,074 [INFO] __main__: Metric sent successfully: agent_oran @ 1774201939
+2026-03-22 17:52:53,810 [INFO] __main__: Metric sent successfully: agent_oran @ 1774201961
+2026-03-22 17:53:15,523 [INFO] __main__: Received signal 15, shutting down gracefully...
+2026-03-22 17:53:15,530 [INFO] __main__: Stopping Edge Agent...
+2026-03-22 17:53:15,532 [INFO] __main__: Edge agent stopped
+2026-03-22 17:53:16,278 [INFO] __main__: Metric sent successfully: agent_oran @ 1774201983

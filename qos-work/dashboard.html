@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<title>Vue Globale — QoS Supervision AT</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="css/dashboard.css?v=3">
+</head>
+<body class="min-h-screen">
+<header class="glass sticky top-0 z-40 border-b border-white/5">
+  <div class="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-4">
+    <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+      <div class="flex items-center gap-5">
+        <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/5 p-2 backdrop-blur-lg border border-white/10 shadow-xl hover:scale-105 transition-all">
+          <img src="images/logo.png" alt="AT" class="w-full h-full object-contain">
+        </div>
+        <div>
+          <h1 class="text-3xl font-bold tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">Supervision QoS</h1>
+          <p class="text-sm font-medium text-slate-400">Algérie Télécom — Gestion Centrale du Réseau</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 text-sm">
+        <div class="glass flex items-center gap-2 rounded-full px-4 py-2"><span id="connection-status" class="status-dot bg-slate-400"></span><span id="status-text">Initialisation</span></div>
+        <div class="glass rounded-full px-4 py-2 text-slate-300"><i class="far fa-clock mr-2"></i>MAJ: <span id="last-update">--:--:--</span></div>
+        <div class="glass rounded-full px-4 py-2 text-slate-300"><i class="far fa-calendar-alt mr-2"></i><span id="currentTime">--</span></div>
+        <button onclick="triggerManualRefresh()" class="rounded-full bg-blue-600 px-4 py-2 font-semibold text-white transition hover:bg-blue-500"><i class="fas fa-sync-alt mr-2"></i>Actualiser</button>
+        <button onclick="toggleNotifications()" class="relative rounded-full bg-slate-800 px-4 py-2 font-semibold text-white transition hover:bg-slate-700">
+          <i class="fas fa-bell mr-2"></i>Alertes
+          <span id="notificationBadge" class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">0</span>
+        </button>
+        <div id="userInfo" class="glass rounded-full px-3 py-2"></div>
+      </div>
+    </div>
+    <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">API Status</p><p id="system-api-status" class="mt-2 text-lg font-semibold">--</p></div>
+      <div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">Modèle IA</p><p id="system-ai-status" class="mt-2 text-lg font-semibold">--</p></div>
+      <div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">Agents actifs</p><p id="system-agents-status" class="mt-2 text-lg font-semibold">--</p></div>
+      <div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">Score QoS Global</p><p id="system-db-status" class="mt-2 text-lg font-semibold">--</p></div>
+    </div>
+  </div>
+</header>
+
+<nav class="mx-auto mt-4 max-w-7xl px-6">
+  <div class="glass flex gap-2 overflow-x-auto rounded-2xl p-2">
+    <a href="/dashboard.html" class="tab-btn tab-active rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-gauge-high mr-2"></i>Vue globale</a>
+    <a href="/metrics.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-chart-line mr-2"></i>Métriques</a>
+    <a href="/agents.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-server mr-2"></i>Agents</a>
+    <a href="/anomalies.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-shield-alt mr-2"></i>Anomalies</a>
+    <a href="/predictions.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-brain mr-2"></i>Prédictions</a>
+    <a href="/alerts.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-triangle-exclamation mr-2"></i>Alertes</a>
+    <a href="/optimizations.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-sliders mr-2"></i>Optimisations</a>
+    <a href="/history.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-clock-rotate-left mr-2"></i>Historique</a>
+    <a href="/topology.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-network-wired mr-2"></i>Topologie</a>
+  </div>
+</nav>
+
+<main class="mx-auto max-w-7xl px-6 py-6 space-y-6">
+
+  <!-- Score QoS + Métriques principales -->
+  <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+    <div class="metric-card p-6 flex items-center gap-4">
+      <div class="relative w-20 h-20 shrink-0">
+        <svg viewBox="0 0 36 36" class="w-20 h-20 -rotate-90">
+          <circle cx="18" cy="18" r="15.9" fill="none" stroke="#1e293b" stroke-width="3.5"/>
+          <circle id="qos-ring" cx="18" cy="18" r="15.9" fill="none" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 100" style="transition:stroke-dasharray 1.2s ease"/>
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center">
+          <span id="qos-score-val" class="text-xl font-bold text-white">--</span>
+        </div>
+      </div>
+      <div>
+        <p class="text-xs uppercase tracking-widest text-slate-500 mb-1">Score QoS</p>
+        <p id="qos-status-label" class="text-lg font-bold text-emerald-400">--</p>
+        <p id="qos-status-desc" class="text-xs text-slate-500 mt-1">Calcul en cours…</p>
+      </div>
+    </div>
+    <div class="metric-card p-6">
+      <div class="flex justify-between"><p class="text-sm text-slate-400">Latence Moy.</p><i class="fas fa-wifi text-blue-400 opacity-60"></i></div>
+      <p id="overview-latency" class="mt-2 text-4xl font-bold">--</p>
+      <div class="flex justify-between mt-2 text-xs">
+        <span class="text-slate-500">ms</span>
+        <span id="latency-trend" class="text-slate-400"></span>
+      </div>
+    </div>
+    <div class="metric-card p-6">
+      <div class="flex justify-between"><p class="text-sm text-slate-400">Bande Passante</p><i class="fas fa-arrow-up-right-dots text-emerald-400 opacity-60"></i></div>
+      <p id="overview-bandwidth" class="mt-2 text-4xl font-bold">--</p>
+      <p class="mt-2 text-xs text-slate-500">Mbps</p>
+    </div>
+    <div class="metric-card p-6">
+      <div class="flex justify-between"><p class="text-sm text-slate-400">Perte Paquets</p><i class="fas fa-triangle-exclamation text-yellow-400 opacity-60"></i></div>
+      <p id="overview-packetloss" class="mt-2 text-4xl font-bold">--</p>
+      <p class="mt-2 text-xs text-slate-500">%</p>
+    </div>
+  </div>
+
+  <!-- Indicateurs secondaires -->
+  <div class="grid gap-4 grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
+    <div class="metric-card p-4 text-center">
+      <i class="fas fa-microchip text-blue-400 mb-1"></i>
+      <p class="text-xs text-slate-400">CPU</p>
+      <p id="overview-cpu" class="text-2xl font-bold mt-1">--</p>
+    </div>
+    <div class="metric-card p-4 text-center">
+      <i class="fas fa-memory text-purple-400 mb-1"></i>
+      <p class="text-xs text-slate-400">RAM</p>
+      <p id="overview-ram" class="text-2xl font-bold mt-1">--</p>
+    </div>
+    <div class="metric-card p-4 text-center">
+      <i class="fas fa-wave-square text-cyan-400 mb-1"></i>
+      <p class="text-xs text-slate-400">Jitter</p>
+      <p id="overview-jitter" class="text-2xl font-bold mt-1">--</p>
+    </div>
+    <div class="metric-card p-4 text-center">
+      <i class="fas fa-exclamation-triangle text-amber-400 mb-1"></i>
+      <p class="text-xs text-slate-400">Anomalies</p>
+      <p id="overview-anomalies" class="text-2xl font-bold text-amber-400 mt-1">0</p>
+    </div>
+    <div class="metric-card p-4 text-center">
+      <i class="fas fa-bell text-red-400 mb-1"></i>
+      <p class="text-xs text-slate-400">Alertes</p>
+      <p id="overview-alerts" class="text-2xl font-bold text-red-400 mt-1">0</p>
+    </div>
+    <div class="metric-card p-4 text-center">
+      <i class="fas fa-server text-emerald-400 mb-1"></i>
+      <p class="text-xs text-slate-400">Agents actifs</p>
+      <p id="overview-agents-count" class="text-2xl font-bold text-emerald-400 mt-1">--</p>
+    </div>
+  </div>
+
+  <!-- LSTM Résumé + Top 5 critiques -->
+  <div class="grid gap-6 xl:grid-cols-[1fr_1.4fr]">
+    <div class="glass rounded-2xl p-6 space-y-4">
+      <div class="flex items-center gap-2">
+        <i class="fas fa-brain text-purple-400"></i>
+        <h2 class="text-lg font-semibold">Résumé LSTM</h2>
+        <span class="ml-auto text-xs text-slate-500">+5 / +15 min</span>
+      </div>
+      <div class="rounded-xl border border-purple-500/20 bg-purple-500/10 p-4">
+        <div class="flex items-center gap-2 mb-3">
+          <i class="fas fa-clock text-purple-400"></i>
+          <span id="lstm-main-msg" class="font-semibold text-purple-200 text-sm">Analyse en cours…</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-white/5 rounded-lg p-2"><p class="text-slate-500">Latence prévue</p><p id="lstm-pred-lat" class="font-bold text-sky-300 text-sm">--</p></div>
+          <div class="bg-white/5 rounded-lg p-2"><p class="text-slate-500">Bande prévue</p><p id="lstm-pred-bw" class="font-bold text-emerald-300 text-sm">--</p></div>
+          <div class="bg-white/5 rounded-lg p-2"><p class="text-slate-500">Perte prévue</p><p id="lstm-pred-loss" class="font-bold text-yellow-300 text-sm">--</p></div>
+          <div class="bg-white/5 rounded-lg p-2"><p class="text-slate-500">Confiance IA</p><p id="lstm-pred-conf" class="font-bold text-white text-sm">--</p></div>
+        </div>
+      </div>
+      <div class="space-y-2 text-sm">
+        <div class="flex justify-between border-b border-slate-800 pb-2"><span class="text-slate-400">Santé réseau</span><span id="overview-health-status" class="font-semibold">--</span></div>
+        <div class="flex justify-between border-b border-slate-800 pb-2"><span class="text-slate-400">Dernière prédiction</span><span id="overview-prediction-confidence" class="font-semibold text-sky-400">--</span></div>
+        <div class="flex justify-between border-b border-slate-800 pb-2"><span class="text-slate-400">Optimisations</span><span id="overview-optimizations" class="font-semibold text-emerald-400">0</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Latence +5min</span><span id="overview-prediction" class="font-semibold text-purple-400">--</span></div>
+      </div>
+      <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
+        <a href="/api/export/metrics.csv?days=7" class="action-btn bg-blue-700 text-white hover:bg-blue-600 text-xs"><i class="fas fa-file-csv mr-1"></i>CSV 7j</a>
+        <a href="/api/export/metrics.csv?days=30" class="action-btn bg-slate-700 text-white hover:bg-slate-600 text-xs"><i class="fas fa-file-csv mr-1"></i>CSV 30j</a>
+        <a href="/api/export/report.pdf" class="action-btn bg-red-700 text-white hover:bg-red-600 text-xs"><i class="fas fa-file-pdf mr-1"></i>PDF</a>
+      </div>
+    </div>
+    <div class="glass rounded-2xl p-6">
+      <div class="flex items-center gap-2 mb-4">
+        <i class="fas fa-fire text-red-400"></i>
+        <h2 class="text-lg font-semibold">Top 5 Agents Critiques</h2>
+      </div>
+      <div id="top5-agents" class="space-y-2">
+        <p class="text-slate-500 text-sm text-center py-4">Chargement…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Graphiques -->
+  <div class="grid gap-6 xl:grid-cols-2">
+    <div class="glass rounded-2xl p-6">
+      <h2 class="text-lg font-semibold mb-1">Performance Réseau Global</h2>
+      <p class="text-xs text-slate-400 mb-4">Latence · Jitter · Perte — 6 dernières heures</p>
+      <div class="chart-shell"><canvas id="performance-chart"></canvas></div>
+    </div>
+    <div class="glass rounded-2xl p-6">
+      <h2 class="text-lg font-semibold mb-1">Ressources Système</h2>
+      <p class="text-xs text-slate-400 mb-4">CPU · RAM · Network I/O</p>
+      <div class="chart-shell"><canvas id="resource-chart"></canvas></div>
+    </div>
+  </div>
+  <div class="glass rounded-2xl p-6">
+    <h2 class="text-lg font-semibold mb-1">Prédiction QoS — Latence Actuelle vs LSTM</h2>
+    <p class="text-xs text-slate-400 mb-4">Comparaison temps réel et prédiction future</p>
+    <div class="chart-shell"><canvas id="forecast-chart"></canvas></div>
+  </div>
+
+</main>
+
+<div id="notificationContainer" class="toast hidden glass rounded-2xl p-4 shadow-2xl">
+  <div class="flex items-start gap-3">
+    <i id="notificationIcon" class="fas fa-info-circle mt-1 text-blue-400"></i>
+    <div class="min-w-0 flex-1"><p id="notificationTitle" class="font-bold">Notification</p><p id="notificationMessage" class="mt-1 text-sm text-slate-300">Message</p></div>
+    <button onclick="hideNotification()" class="text-slate-400 transition hover:text-white"><i class="fas fa-times"></i></button>
+  </div>
+</div>
+
+<script>
+const _API = window.location.protocol==='file:' ? 'http://localhost:8000' : '';
+const _set = (id,v) => { const e=document.getElementById(id); if(e) e.textContent=v; };
+const _col = (id,c) => { const e=document.getElementById(id); if(e) e.style.color=c; };
+
+function calcQoS(m) {
+  const lat=+(m.latency||25), loss=+(m.packet_loss||0), cpu=+(m.cpu_usage||40);
+  return Math.round(Math.max(0,Math.min(100,
+    100-Math.min(40,Math.max(0,(lat-30)*0.3))-Math.min(40,loss*8)-Math.min(20,Math.max(0,(cpu-70)*0.5))
+  )));
+}
+function qosLabel(s){ return s>=80?['Excellent','#10b981']:s>=60?['Normal','#3b82f6']:s>=40?['Dégradé','#f59e0b']:['Critique','#ef4444']; }
+
+async function loadDashboard() {
+  try {
+    const d = await fetch(_API+'/api/trpc/metrics.getLatest').then(r=>r.json());
+    const m = d?.[0]?.result?.data?.json || {};
+    const score = calcQoS(m);
+    const [lbl,col] = qosLabel(score);
+    const ring = document.getElementById('qos-ring');
+    if(ring){ ring.setAttribute('stroke-dasharray',score+' '+(100-score)); ring.setAttribute('stroke',col); }
+    _set('qos-score-val',score); _col('qos-score-val',col);
+    const sl=document.getElementById('qos-status-label'); if(sl){ sl.textContent=lbl; sl.style.color=col; }
+    _set('qos-status-desc',`Lat ${(m.latency||0).toFixed(0)}ms · Perte ${(m.packet_loss||0).toFixed(2)}% · CPU ${(m.cpu_usage||0).toFixed(0)}%`);
+    _set('system-db-status',`${score}/100 — ${lbl}`); _col('system-db-status',col);
+    _set('overview-latency',(m.latency||0).toFixed(1)); _col('overview-latency',(m.latency||0)>100?'#ef4444':(m.latency||0)>60?'#f59e0b':'#10b981');
+    _set('overview-bandwidth',(m.throughput||m.bandwidth||0).toFixed(0));
+    _set('overview-packetloss',(m.packet_loss||0).toFixed(2)); _col('overview-packetloss',(m.packet_loss||0)>2?'#ef4444':'#10b981');
+    _set('overview-cpu',(m.cpu_usage||0).toFixed(0)+'%'); _col('overview-cpu',(m.cpu_usage||0)>85?'#ef4444':'');
+    _set('overview-ram',(m.ram_usage||0).toFixed(0)+'%');
+    _set('overview-jitter',(m.jitter||0).toFixed(1)+' ms');
+    _set('latency-trend',(m.latency||0)>80?'⚠ Élevé':'✓ OK');
+    _set('overview-health-status',lbl); _col('overview-health-status',col);
+  } catch(e){}
+
+  try {
+    const d = await fetch(_API+'/api/trpc/predictions.getActive').then(r=>r.json());
+    const preds = d?.[0]?.result?.data?.json||[];
+    const p = Array.isArray(preds)?preds[0]:null;
+    if(p){
+      const lat = p.predicted_latency||p.predicted_value||0;
+      _set('overview-prediction',lat.toFixed?.(1)+' ms' : lat+' ms');
+      _set('overview-prediction-confidence',((p.confidence||0)*100).toFixed(0)+'% conf.');
+      _set('lstm-pred-lat',(lat||0).toFixed?.(1)+' ms' : '--');
+      _set('lstm-pred-conf',((p.confidence||0)*100).toFixed(0)+'%');
+      _set('lstm-main-msg',lat>150?'⚠ Congestion prévue dans 10 min':lat>80?'⚡ Dégradation prévue dans 15 min':'✅ Réseau stable pour les 15 prochaines min');
+    }
+  } catch(e){}
+
+  try {
+    const d = await fetch(_API+'/api/trpc/alerts.getOpen').then(r=>r.json());
+    const a = d?.[0]?.result?.data?.json||[];
+    _set('overview-alerts',Array.isArray(a)?a.length:0);
+  } catch(e){}
+
+  try {
+    const d = await fetch(_API+'/api/anomalies?limit=50').then(r=>r.json());
+    const items = Array.isArray(d)?d:(d.anomalies||d.items||[]);
+    _set('overview-anomalies',items.filter(a=>a.is_anomaly||a.severity==='critical'||a.severity==='warning').length);
+  } catch(e){}
+
+  try {
+    const agents = await fetch(_API+'/api/agents/status').then(r=>r.json());
+    if(Array.isArray(agents)){
+      const on=agents.filter(a=>a.status==='online').length;
+      _set('overview-agents-count',on); _col('overview-agents-count',on===agents.length?'#10b981':on>0?'#f59e0b':'#ef4444');
+      _set('system-agents-status',`${on}/${agents.length} actifs`);
+      loadTop5(agents);
+    }
+  } catch(e){}
+
+  _set('system-api-status','✅ En ligne'); _col('system-api-status','#10b981');
+  _set('system-ai-status','🤖 LSTM Actif'); _col('system-ai-status','#a78bfa');
+}
+
+function loadTop5(agents) {
+  const el=document.getElementById('top5-agents'); if(!el) return;
+  const sorted=[...agents].sort((a,b)=>{const r={offline:0,warning:1,online:2};return(r[a.status]||3)-(r[b.status]||3);}).slice(0,5);
+  if(!sorted.length){ el.innerHTML='<p class="text-slate-500 text-sm text-center">Aucun agent critique</p>'; return; }
+  el.innerHTML=sorted.map((a,i)=>{
+    const dc=a.status==='online'?'bg-emerald-400':a.status==='warning'?'bg-yellow-400':'bg-red-500';
+    const tc=a.status==='online'?'emerald':a.status==='warning'?'yellow':'red';
+    return `<div class="flex items-center justify-between py-2 border-b border-white/5 last:border-0">
+      <div class="flex items-center gap-3">
+        <span class="text-slate-500 text-xs w-4">${i+1}</span>
+        <span class="w-2 h-2 rounded-full ${dc} shrink-0"></span>
+        <div><p class="text-sm font-medium text-white">${a.name||a.agent_id}</p><p class="text-xs text-slate-500">${a.location||''}</p></div>
+      </div>
+      <span class="text-xs text-${tc}-400 font-semibold">${a.status}</span>
+    </div>`;
+  }).join('');
+}
+
+document.addEventListener('DOMContentLoaded',()=>{ loadDashboard(); setInterval(loadDashboard,10000); });
+</script>
+<script src="js/auth.js?v=20260306-3"></script>
+<script src="js/qos-dashboard.js?v=20260312-3"></script>
+</body></html>

@@ -1,0 +1,26 @@
+# ── Web Framework ──────────────────────────────────────────────────────────
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+
+# ── Database (SQLite only — no Postgres driver needed) ─────────────────────
+sqlalchemy==2.0.23
+
+# ── Authentication ─────────────────────────────────────────────────────────
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+python-multipart==0.0.6
+
+# ── Data / ML (lightweight — no TensorFlow) ────────────────────────────────
+pydantic==2.5.0
+python-dotenv==1.0.0
+pandas==2.1.4
+numpy==1.26.4
+scikit-learn==1.3.2
+
+# ── Networking / Agents ────────────────────────────────────────────────────
+requests==2.31.0
+psutil==5.9.6
+aiofiles==23.2.1
+
+# ── Reports ────────────────────────────────────────────────────────────────
+reportlab==4.2.0

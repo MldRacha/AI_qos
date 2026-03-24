@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>QoS Supervision</title>
+</head>
+<body>
+    <noscript>
+        <p>JavaScript is required. Open <a href="/login.html">login</a>.</p>
+    </noscript>
+    <script>
+        (function () {
+            const token = localStorage.getItem("jwt_token");
+            const user = localStorage.getItem("current_user");
+            const target = token && user ? "/dashboard.html" : "/login.html";
+            window.location.replace(target);
+        })();
+    </script>
+</body>
+</html>

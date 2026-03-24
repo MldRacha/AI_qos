@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Connexion - QoS Supervision</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="css/login.css?v=20240309-1">
+</head>
+
+<body class="flex items-center justify-center">
+    <!-- Floating background shapes -->
+    <div class="floating-shapes">
+        <div class="shape" style="width: 40vw; height: 40vw; top: -10%; left: -10%; animation-delay: 0s;"></div>
+        <div class="shape"
+            style="width: 30vw; height: 30vw; bottom: -5%; right: -5%; animation-delay: 2s; background: radial-gradient(circle, var(--secondary), transparent) !important;">
+        </div>
+        <div class="shape" style="width: 25vw; height: 25vw; top: 30%; right: 20%; animation-delay: 4s; opacity: 0.1;">
+        </div>
+    </div>
+
+    <!-- Main login container -->
+    <div class="w-full max-w-md mx-auto p-6">
+        <!-- Logo and Title -->
+        <div class="text-center mb-8">
+            <div
+                class="inline-flex items-center justify-center w-28 h-28 bg-white/5 rounded-3xl mb-6 p-2 backdrop-blur-md border border-white/10 shadow-2xl">
+                <img src="images/logo.png" alt="Algerie Telecom" class="w-full h-full object-contain">
+            </div>
+            <h1 class="text-4xl font-bold mb-3 tracking-tight">Supervision QoS</h1>
+            <p class="text-gray-400 font-medium tracking-wide">Centrale de Gestion Réseau - AT</p>
+        </div>
+
+        <!-- Login Card -->
+        <div class="login-card p-8">
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <!-- Username Field -->
+                <div class="mb-6">
+                    <label for="username" class="block text-sm font-medium mb-2">
+                        <i class="fas fa-user mr-2"></i>Nom d'utilisateur
+                    </label>
+                    <input type="text" id="username" name="username"
+                        class="input-field w-full px-4 py-3 rounded-lg text-white placeholder-gray-400"
+                        placeholder="Entrez votre nom d'utilisateur" required autocomplete="username">
+                </div>
+
+                <!-- Password Field -->
+                <div class="mb-6">
+                    <label for="password" class="block text-sm font-medium mb-2">
+                        <i class="fas fa-lock mr-2"></i>Mot de passe
+                    </label>
+                    <div class="relative">
+                        <input type="password" id="password" name="password"
+                            class="input-field w-full px-4 py-3 rounded-lg text-white placeholder-gray-400 pr-12"
+                            placeholder="Entrez votre mot de passe" required autocomplete="current-password">
+                        <button type="button" onclick="togglePassword()"
+                            class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white">
+                            <i id="passwordToggle" class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Error Message -->
+                <div id="loginError"
+                    class="hidden mb-6 p-3 bg-red-900 bg-opacity-20 border border-red-500 rounded-lg text-red-400 text-sm">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    <span id="errorMessage"></span>
+                </div>
+
+                <!-- Remember Me & Forgot Password -->
+                <div class="flex items-center justify-between mb-6">
+                    <label class="flex items-center">
+                        <input type="checkbox" class="mr-2 rounded">
+                        <span class="text-sm text-gray-400">Se souvenir de moi</span>
+                    </label>
+                    <a href="#" class="text-sm text-blue-400 hover:text-blue-300">
+                        Mot de passe oublié?
+                    </a>
+                </div>
+
+                <!-- Login Button -->
+                <button type="submit" id="loginButton"
+                    class="login-button w-full py-3 rounded-lg text-white font-semibold flex items-center justify-center">
+                    <i class="fas fa-sign-in-alt mr-2"></i>
+                    Se connecter
+                </button>
+            </form>
+
+            <!-- Demo Accounts -->
+            <div class="mt-8 pt-6 border-t border-gray-700">
+                <p class="text-sm text-gray-400 text-center mb-4">Comptes de démonstration</p>
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between p-2 bg-gray-800 rounded">
+                        <div class="flex items-center">
+                            <span class="role-badge bg-blue-900 text-blue-400 mr-2">Admin</span>
+                            <span class="text-sm">admin / admin123</span>
+                        </div>
+                        <button onclick="fillDemoAccount('admin', 'admin123')"
+                            class="text-blue-400 hover:text-blue-300 text-sm">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between p-2 bg-gray-800 rounded">
+                        <div class="flex items-center">
+                            <span class="role-badge bg-green-900 text-green-400 mr-2">Technicien</span>
+                            <span class="text-sm">technician / tech123</span>
+                        </div>
+                        <button onclick="fillDemoAccount('technician', 'tech123')"
+                            class="text-blue-400 hover:text-blue-300 text-sm">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between p-2 bg-gray-800 rounded">
+                        <div class="flex items-center">
+                            <span class="role-badge bg-yellow-900 text-yellow-400 mr-2">Opérateur</span>
+                            <span class="text-sm">operator / op123</span>
+                        </div>
+                        <button onclick="fillDemoAccount('operator', 'op123')"
+                            class="text-blue-400 hover:text-blue-300 text-sm">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-8 text-sm text-gray-400">
+            <p>&copy; 2024 Algérie Télécom - Système de Supervision QoS</p>
+            <p class="mt-2">
+                <i class="fas fa-shield-alt mr-1"></i>
+                Connexion sécurisée avec JWT Authentication
+            </p>
+        </div>
+    </div>
+
+    <!-- Load authentication script -->
+    <script src="js/auth.js?v=20260308-fix"></script>
+
+    <script>
+        // Toggle password visibility
+        function togglePassword() {
+            const passwordField = document.getElementById('password');
+            const toggleIcon = document.getElementById('passwordToggle');
+
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordField.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        // Fill demo account
+        function fillDemoAccount(username, password) {
+            document.getElementById('username').value = username;
+            document.getElementById('password').value = password;
+
+            // Visual feedback
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.classList.add('ring-2', 'ring-blue-500');
+                setTimeout(() => {
+                    input.classList.remove('ring-2', 'ring-blue-500');
+                }, 1000);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Focus on username field
+            document.getElementById('username').focus();
+        });
+
+    </script>
+</body>
+
+</html>

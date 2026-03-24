@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+<title>Métriques — QoS Supervision AT</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="css/dashboard.css?v=3">
+</head>
+<body class="min-h-screen">
+<header class="glass sticky top-0 z-40 border-b border-white/5">
+  <div class="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-4">
+    <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+      <div class="flex items-center gap-5">
+        <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/5 p-2 backdrop-blur-lg border border-white/10 shadow-xl hover:scale-105 transition-all"><img src="images/logo.png" alt="AT" class="w-full h-full object-contain"></div>
+        <div><h1 class="text-3xl font-bold tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">Supervision QoS</h1><p class="text-sm font-medium text-slate-400">Algérie Télécom — Gestion Centrale du Réseau</p></div>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 text-sm">
+        <div class="glass flex items-center gap-2 rounded-full px-4 py-2"><span id="connection-status" class="status-dot bg-slate-400"></span><span id="status-text">Initialisation</span></div>
+        <div class="glass rounded-full px-4 py-2 text-slate-300"><i class="far fa-clock mr-2"></i>MAJ: <span id="last-update">--:--:--</span></div>
+        <div class="glass rounded-full px-4 py-2 text-slate-300"><i class="far fa-calendar-alt mr-2"></i><span id="currentTime">--</span></div>
+        <button onclick="triggerManualRefresh()" class="rounded-full bg-blue-600 px-4 py-2 font-semibold text-white transition hover:bg-blue-500"><i class="fas fa-sync-alt mr-2"></i>Actualiser</button>
+        <button onclick="toggleNotifications()" class="relative rounded-full bg-slate-800 px-4 py-2 font-semibold text-white transition hover:bg-slate-700"><i class="fas fa-bell mr-2"></i>Alertes<span id="notificationBadge" class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">0</span></button>
+        <div id="userInfo" class="glass rounded-full px-3 py-2"></div>
+      </div>
+    </div>
+    <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">API</p><p id="system-api-status" class="mt-2 text-lg font-semibold">--</p></div>
+      <div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">Modèle IA</p><p id="system-ai-status" class="mt-2 text-lg font-semibold">--</p></div>
+      <div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">Agents</p><p id="system-agents-status" class="mt-2 text-lg font-semibold">--</p></div>
+      <div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">Score QoS</p><p id="system-db-status" class="mt-2 text-lg font-semibold">--</p></div>
+    </div>
+  </div>
+</header>
+<nav class="mx-auto mt-4 max-w-7xl px-6">
+  <div class="glass flex gap-2 overflow-x-auto rounded-2xl p-2">
+    <a href="/dashboard.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-gauge-high mr-2"></i>Vue globale</a>
+    <a href="/metrics.html" class="tab-btn tab-active rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-chart-line mr-2"></i>Métriques</a>
+    <a href="/agents.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-server mr-2"></i>Agents</a>
+    <a href="/anomalies.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-shield-alt mr-2"></i>Anomalies</a>
+    <a href="/predictions.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-brain mr-2"></i>Prédictions</a>
+    <a href="/alerts.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-triangle-exclamation mr-2"></i>Alertes</a>
+    <a href="/optimizations.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-sliders mr-2"></i>Optimisations</a>
+    <a href="/history.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-clock-rotate-left mr-2"></i>Historique</a>
+    <a href="/topology.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-network-wired mr-2"></i>Topologie</a>
+    
+  </div>
+</nav>
+<main class="mx-auto max-w-7xl px-6 py-6 space-y-6">
+  <div class="glass rounded-2xl p-4 flex flex-wrap gap-4 items-center">
+    <select id="agent-select" onchange="loadMetrics()" class="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-white outline-none text-sm"><option value="">Tous les agents</option></select>
+    <div class="flex gap-2">
+      <button onclick="setRange('1h',event)" class="range-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-600/20 text-blue-400 border border-blue-500/30">1h</button>
+      <button onclick="setRange('6h',event)" class="range-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-white/5 text-slate-400 border border-white/10">6h</button>
+      <button onclick="setRange('24h',event)" class="range-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-white/5 text-slate-400 border border-white/10">24h</button>
+      <button onclick="setRange('7d',event)" class="range-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-white/5 text-slate-400 border border-white/10">7j</button>
+    </div>
+    <div class="ml-auto text-xs text-slate-500" id="metrics-last-update"></div>
+  </div>
+  <div class="grid gap-4 grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+    <div class="metric-card p-5"><div class="flex justify-between items-start"><p class="text-xs text-slate-400 uppercase tracking-wider">Latence</p><span id="m-lat-trend" class="text-xs font-bold">--</span></div><p id="m-latency" class="text-3xl font-bold mt-2">--</p><p class="text-xs text-slate-500 mt-1">ms</p><p class="text-xs mt-2 text-purple-400">LSTM: <span id="m-lat-pred">--</span></p></div>
+    <div class="metric-card p-5"><div class="flex justify-between items-start"><p class="text-xs text-slate-400 uppercase tracking-wider">Jitter</p><span id="m-jit-trend" class="text-xs font-bold">--</span></div><p id="m-jitter" class="text-3xl font-bold mt-2">--</p><p class="text-xs text-slate-500 mt-1">ms</p></div>
+    <div class="metric-card p-5"><div class="flex justify-between items-start"><p class="text-xs text-slate-400 uppercase tracking-wider">Perte Paquets</p><span id="m-loss-trend" class="text-xs font-bold">--</span></div><p id="m-loss" class="text-3xl font-bold mt-2">--</p><p class="text-xs text-slate-500 mt-1">%</p></div>
+    <div class="metric-card p-5"><div class="flex justify-between items-start"><p class="text-xs text-slate-400 uppercase tracking-wider">Bande Passante</p><span id="m-bw-trend" class="text-xs font-bold">↑</span></div><p id="m-bandwidth" class="text-3xl font-bold mt-2">--</p><p class="text-xs text-slate-500 mt-1">Mbps</p></div>
+    <div class="metric-card p-5"><div class="flex justify-between items-start"><p class="text-xs text-slate-400 uppercase tracking-wider">Score QoS</p><i class="fas fa-star text-yellow-400 text-xs"></i></div><p id="m-qos-score" class="text-3xl font-bold mt-2">--</p><p id="m-qos-label" class="text-xs mt-1">--</p></div>
+  </div>
+  <div class="grid gap-4 grid-cols-2 md:grid-cols-3">
+    <div class="metric-card p-5"><p class="text-xs text-slate-400 uppercase tracking-wider mb-2">CPU</p><p id="m-cpu" class="text-3xl font-bold">--</p><div class="mt-3 h-2 rounded-full bg-slate-800 overflow-hidden"><div id="m-cpu-bar" class="h-full rounded-full bg-blue-500 transition-all" style="width:0%"></div></div></div>
+    <div class="metric-card p-5"><p class="text-xs text-slate-400 uppercase tracking-wider mb-2">RAM</p><p id="m-ram" class="text-3xl font-bold">--</p><div class="mt-3 h-2 rounded-full bg-slate-800 overflow-hidden"><div id="m-ram-bar" class="h-full rounded-full bg-purple-500 transition-all" style="width:0%"></div></div></div>
+    <div class="metric-card p-5"><p class="text-xs text-slate-400 uppercase tracking-wider mb-2">Connexions</p><p id="m-conn" class="text-3xl font-bold">--</p><p class="text-xs text-slate-500 mt-1">actives</p></div>
+  </div>
+  <div class="glass rounded-2xl p-5">
+    <div class="flex items-center gap-2 mb-3"><i class="fas fa-robot text-blue-400"></i><h2 class="text-base font-semibold">Analyse Automatique</h2></div>
+    <div id="auto-analysis" class="text-sm text-slate-300 space-y-2"><p class="text-slate-500">Chargement…</p></div>
+  </div>
+  <div class="grid gap-6 xl:grid-cols-2">
+    <div class="glass rounded-2xl p-6"><h2 class="text-base font-semibold mb-4">Latence & Jitter — Actuel vs LSTM</h2><div class="chart-shell"><canvas id="lat-chart"></canvas></div></div>
+    <div class="glass rounded-2xl p-6"><h2 class="text-base font-semibold mb-4">Bande Passante & Perte</h2><div class="chart-shell"><canvas id="bw-chart"></canvas></div></div>
+  </div>
+  <div class="grid gap-6 xl:grid-cols-2">
+    <div class="glass rounded-2xl p-6"><h2 class="text-base font-semibold mb-4">CPU / RAM Historique</h2><div class="chart-shell"><canvas id="sys-chart"></canvas></div></div>
+    <div class="glass rounded-2xl p-6"><h2 class="text-base font-semibold mb-4">Score QoS Historique</h2><div class="chart-shell"><canvas id="qos-chart"></canvas></div></div>
+  </div>
+</main>
+<script>
+const _API=window.location.protocol==='file:'?'http://localhost:8000':'';
+const _s=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+const _c=(id,c)=>{const e=document.getElementById(id);if(e)e.style.color=c;};
+function calcQoS(m){const lat=+(m.latency||25),loss=+(m.packet_loss||0),cpu=+(m.cpu_usage||40);return Math.round(Math.max(0,Math.min(100,100-Math.min(40,Math.max(0,(lat-30)*0.3))-Math.min(40,loss*8)-Math.min(20,Math.max(0,(cpu-70)*0.5)))));}
+function qosLabel(s){return s>=80?['Excellent','#10b981']:s>=60?['Normal','#3b82f6']:s>=40?['Dégradé','#f59e0b']:['Critique','#ef4444'];}
+function setRange(r,ev){document.querySelectorAll('.range-btn').forEach(b=>{b.className='range-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-white/5 text-slate-400 border border-white/10';});ev.target.className='range-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-blue-600/20 text-blue-400 border border-blue-500/30';loadMetrics();}
+async function loadAgents(){try{const data=await fetch(_API+'/api/agents/status').then(r=>r.json());const sel=document.getElementById('agent-select');if(Array.isArray(data))data.forEach(a=>{const o=document.createElement('option');o.value=a.agent_id;o.textContent=a.name||a.agent_id;sel.appendChild(o);});}catch(e){}}
+async function loadMetrics(){
+  try{
+    const d=await fetch(_API+'/api/trpc/metrics.getLatest').then(r=>r.json());
+    const m=d?.[0]?.result?.data?.json||{};
+    _s('m-latency',(m.latency||0).toFixed(1));_c('m-latency',(m.latency||0)>100?'#ef4444':(m.latency||0)>60?'#f59e0b':'#10b981');
+    _s('m-jitter',(m.jitter||0).toFixed(1));_s('m-loss',(m.packet_loss||0).toFixed(2));_c('m-loss',(m.packet_loss||0)>2?'#ef4444':'#10b981');
+    _s('m-bandwidth',(m.throughput||0).toFixed(0));_s('m-cpu',(m.cpu_usage||0).toFixed(0)+'%');_s('m-ram',(m.ram_usage||0).toFixed(0)+'%');_s('m-conn',m.active_connections||0);
+    const cpuB=document.getElementById('m-cpu-bar');if(cpuB)cpuB.style.width=(m.cpu_usage||0)+'%';
+    const ramB=document.getElementById('m-ram-bar');if(ramB)ramB.style.width=(m.ram_usage||0)+'%';
+    const score=calcQoS(m);const[lbl,col]=qosLabel(score);_s('m-qos-score',score);_c('m-qos-score',col);_s('m-qos-label',lbl);_c('m-qos-label',col);
+    _s('m-lat-trend',(m.latency||0)>80?'⚠ Élevé':'✓ OK');_c('m-lat-trend',(m.latency||0)>80?'#ef4444':'#10b981');
+    const findings=[];
+    if((m.latency||0)>150)findings.push({i:'fa-exclamation-circle',c:'text-red-400',t:`Latence critique: ${(m.latency).toFixed(0)}ms — Action immédiate requise`});
+    else if((m.latency||0)>80)findings.push({i:'fa-exclamation-triangle',c:'text-yellow-400',t:`Latence élevée: ${(m.latency).toFixed(0)}ms`});
+    if((m.packet_loss||0)>5)findings.push({i:'fa-times-circle',c:'text-red-400',t:`Perte paquets critique: ${(m.packet_loss).toFixed(2)}%`});
+    if((m.cpu_usage||0)>90)findings.push({i:'fa-microchip',c:'text-red-400',t:`Surcharge CPU: ${(m.cpu_usage).toFixed(0)}%`});
+    if(!findings.length)findings.push({i:'fa-check-circle',c:'text-emerald-400',t:'Toutes les métriques sont normales.'});
+    const aa=document.getElementById('auto-analysis');if(aa)aa.innerHTML=findings.map(f=>`<div class="flex items-center gap-2"><i class="fas ${f.i} ${f.c}"></i><span>${f.t}</span></div>`).join('');
+    _s('metrics-last-update','MAJ: '+new Date().toLocaleTimeString('fr-FR'));
+  }catch(e){}
+  try{const d=await fetch(_API+'/api/trpc/predictions.getActive').then(r=>r.json());const p=(d?.[0]?.result?.data?.json||[])[0];if(p)_s('m-lat-pred',((p.predicted_latency||p.predicted_value||0)).toFixed(1)+' ms');}catch(e){}
+}
+document.addEventListener('DOMContentLoaded',()=>{loadAgents();loadMetrics();setInterval(loadMetrics,10000);});
+</script>
+<div id="notificationContainer" class="toast hidden glass rounded-2xl p-4 shadow-2xl">
+  <div class="flex items-start gap-3">
+    <i id="notificationIcon" class="fas fa-info-circle mt-1 text-blue-400"></i>
+    <div class="min-w-0 flex-1"><p id="notificationTitle" class="font-bold">Notification</p><p id="notificationMessage" class="mt-1 text-sm text-slate-300">Message</p></div>
+    <button onclick="hideNotification()" class="text-slate-400 transition hover:text-white"><i class="fas fa-times"></i></button>
+  </div>
+</div>
+<script src="js/auth.js?v=20260306-3"></script>
+<script src="js/qos-dashboard.js?v=20260312-3"></script>
+</body></html>

@@ -1,0 +1,95 @@
+services:
+
+  # ─────────────────────────────────────────
+  # Backend API  (SQLite — no Postgres needed)
+  # ─────────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: qos_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:////app/data/qos_supervision.db
+      - SECRET_KEY=${SECRET_KEY:-qos-secret-key-change-in-production}
+      - ALGORITHM=HS256
+      - ACCESS_TOKEN_EXPIRE_MINUTES=60
+      - AGENT_API_KEYS=${AGENT_API_KEYS:-agent-default-key}
+    volumes:
+      - backend_data:/app/data
+      - ./models:/app/models
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────
+  # Edge Agent — Algiers
+  # ─────────────────────────────────────────
+  agent_algiers:
+    build:
+      context: .
+      dockerfile: agents/Dockerfile
+    container_name: qos_agent_algiers
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      - API_URL=http://backend:8000
+      - AGENT_ID=agent_algiers
+      - AGENT_NAME=Edge Agent Algiers
+      - LOCATION=Algiers,Algeria
+      - COLLECTION_INTERVAL=10
+      - AGENT_API_KEY=${AGENT_API_KEYS:-agent-default-key}
+    volumes:
+      - ./logs:/app/logs
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────
+  # Edge Agent — Oran
+  # ─────────────────────────────────────────
+  agent_oran:
+    build:
+      context: .
+      dockerfile: agents/Dockerfile
+    container_name: qos_agent_oran
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      - API_URL=http://backend:8000
+      - AGENT_ID=agent_oran
+      - AGENT_NAME=Edge Agent Oran
+      - LOCATION=Oran,Algeria
+      - COLLECTION_INTERVAL=10
+      - AGENT_API_KEY=${AGENT_API_KEYS:-agent-default-key}
+    volumes:
+      - ./logs:/app/logs
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────
+  # Frontend (Nginx — serves HTML + proxies /api)
+  # ─────────────────────────────────────────
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: qos_frontend
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+# ─────────────────────────────────────────
+# Volumes
+# ─────────────────────────────────────────
+volumes:
+  backend_data:
+    driver: local

@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta http-equiv="Cache-Control" content="no-store,no-cache,must-revalidate"><title>Alertes — QoS AT</title><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script><script src="https://cdn.tailwindcss.com"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link rel="stylesheet" href="css/dashboard.css?v=3"></head><body class="min-h-screen"><header class="glass sticky top-0 z-40 border-b border-white/5"><div class="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-4"><div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between"><div class="flex items-center gap-5"><div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/5 p-2 backdrop-blur-lg border border-white/10 shadow-xl hover:scale-105 transition-all"><img src="images/logo.png" alt="AT" class="w-full h-full object-contain"></div><div><h1 class="text-3xl font-bold tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">Supervision QoS</h1><p class="text-sm font-medium text-slate-400">Algérie Télécom — Gestion Centrale du Réseau</p></div></div><div class="flex flex-wrap items-center gap-3 text-sm"><div class="glass flex items-center gap-2 rounded-full px-4 py-2"><span id="connection-status" class="status-dot bg-slate-400"></span><span id="status-text">Initialisation</span></div><div class="glass rounded-full px-4 py-2 text-slate-300"><i class="far fa-clock mr-2"></i>MAJ: <span id="last-update">--:--:--</span></div><div class="glass rounded-full px-4 py-2 text-slate-300"><i class="far fa-calendar-alt mr-2"></i><span id="currentTime">--</span></div><button onclick="triggerManualRefresh()" class="rounded-full bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-500"><i class="fas fa-sync-alt mr-2"></i>Actualiser</button><button onclick="toggleNotifications()" class="relative rounded-full bg-slate-800 px-4 py-2 font-semibold text-white hover:bg-slate-700"><i class="fas fa-bell mr-2"></i>Alertes<span id="notificationBadge" class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">0</span></button><div id="userInfo" class="glass rounded-full px-3 py-2"></div></div></div><div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4"><div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">API</p><p id="system-api-status" class="mt-2 text-lg font-semibold">--</p></div><div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">Modèle IA</p><p id="system-ai-status" class="mt-2 text-lg font-semibold">--</p></div><div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">Agents</p><p id="system-agents-status" class="mt-2 text-lg font-semibold">--</p></div><div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">Score QoS</p><p id="system-db-status" class="mt-2 text-lg font-semibold">--</p></div></div></div></header><nav class="mx-auto mt-4 max-w-7xl px-6"><div class="glass flex gap-2 overflow-x-auto rounded-2xl p-2"><a href="/dashboard.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-gauge-high mr-2"></i>Vue globale</a>
+    <a href="/metrics.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-chart-line mr-2"></i>Métriques</a>
+    <a href="/agents.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-server mr-2"></i>Agents</a>
+    <a href="/anomalies.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-shield-alt mr-2"></i>Anomalies</a>
+    <a href="/predictions.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-brain mr-2"></i>Prédictions</a>
+    <a href="/alerts.html" class="tab-btn tab-active rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-triangle-exclamation mr-2"></i>Alertes</a>
+    <a href="/optimizations.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-sliders mr-2"></i>Optimisations</a>
+    <a href="/history.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-clock-rotate-left mr-2"></i>Historique</a>
+    <a href="/topology.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-network-wired mr-2"></i>Topologie</a>
+    </div></nav>
+<main class="mx-auto max-w-7xl px-6 py-6 space-y-6">
+  <div class="grid gap-4 grid-cols-2 md:grid-cols-4">
+    <div class="metric-card p-5 text-center"><p class="text-xs text-slate-400">Total</p><p id="al-total" class="text-3xl font-bold mt-2">--</p></div>
+    <div class="metric-card p-5 text-center"><p class="text-xs text-red-400">Critiques</p><p id="al-critical" class="text-3xl font-bold text-red-400 mt-2">--</p></div>
+    <div class="metric-card p-5 text-center"><p class="text-xs text-yellow-400">Avertissements</p><p id="al-warning" class="text-3xl font-bold text-yellow-400 mt-2">--</p></div>
+    <div class="metric-card p-5 text-center"><p class="text-xs text-emerald-400">Résolues (24h)</p><p id="al-resolved" class="text-3xl font-bold text-emerald-400 mt-2">--</p></div>
+  </div>
+
+  <div class="glass rounded-2xl p-5">
+    <div class="flex flex-wrap gap-3 items-center mb-4">
+      <h2 class="text-lg font-semibold flex-1 flex items-center gap-2"><i class="fas fa-triangle-exclamation text-red-400"></i>Alertes Actives</h2>
+      <select id="al-sev-filter" onchange="renderAlerts()" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-white outline-none text-sm">
+        <option value="">Toutes sévérités</option>
+        <option value="critical">Critique</option><option value="warning">Avertissement</option><option value="info">Info</option>
+      </select>
+      <select id="al-src-filter" onchange="renderAlerts()" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-white outline-none text-sm">
+        <option value="">Toutes sources</option>
+        <option value="statistical">Statistique</option><option value="ml_prediction">LSTM</option><option value="anomaly_detection">Anomalie</option>
+      </select>
+      <button onclick="loadAlerts()" class="px-3 py-2 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30 text-sm hover:bg-blue-600/30"><i class="fas fa-sync-alt mr-1"></i>Refresh</button>
+    </div>
+    <div id="alerts-list" class="space-y-3"><p class="text-slate-500 text-sm">Chargement…</p></div>
+  </div>
+</main>
+<script>
+const _API=window.location.protocol==='file:'?'http://localhost:8000':'';
+const _s=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+let _allAlerts=[];
+const SEV_COLORS={critical:'red',warning:'yellow',info:'blue'};
+const SRC_LABELS={statistical:'📊 Statistique',ml_prediction:'🤖 LSTM',anomaly_detection:'🛡 Anomalie',system:'⚙️ Système',threshold:'📏 Seuil'};
+
+async function loadAlerts(){
+  try{
+    const data=await fetch(_API+'/api/alerts?limit=100').then(r=>r.json());
+    _allAlerts=Array.isArray(data)?data:(data.items||[]);
+    _s('al-total',_allAlerts.length);
+    _s('al-critical',_allAlerts.filter(a=>a.severity==='critical').length);
+    _s('al-warning',_allAlerts.filter(a=>a.severity==='warning').length);
+    _s('al-resolved',_allAlerts.filter(a=>a.status==='resolved').length);
+    renderAlerts();
+  }catch(e){document.getElementById('alerts-list').innerHTML='<p class="text-slate-500 text-sm">Chargement des alertes…</p>';}
+}
+
+function renderAlerts(){
+  const sf=document.getElementById('al-sev-filter')?.value||'';
+  const srcf=document.getElementById('al-src-filter')?.value||'';
+  const filtered=_allAlerts.filter(a=>(!sf||a.severity===sf)&&(!srcf||a.source===srcf));
+  const el=document.getElementById('alerts-list');
+  if(!filtered.length){el.innerHTML='<p class="text-slate-500 text-sm text-center py-4">Aucune alerte pour ces filtres</p>';return;}
+  el.innerHTML=filtered.slice(0,30).map(a=>{
+    const sc=SEV_COLORS[a.severity]||'slate';
+    const src=SRC_LABELS[a.source]||a.source||'Système';
+    const ts=a.created_at?new Date(a.created_at).toLocaleString('fr-FR'):'';
+    const isOpen=a.status==='open'||a.status==='acknowledged';
+    return `<div class="rounded-xl border border-${sc}-500/30 bg-${sc}-500/10 p-4">
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <div class="flex-1">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="font-semibold text-${sc}-300">${a.title||'Alerte'}</span>
+            <span class="text-xs bg-${sc}-500/20 text-${sc}-400 px-2 py-0.5 rounded-full">${a.severity||'info'}</span>
+            <span class="text-xs text-slate-500">${src}</span>
+          </div>
+          ${a.description?`<p class="text-sm text-slate-300 mb-1">${a.description}</p>`:''}
+          <div class="flex gap-3 text-xs text-slate-500">
+            ${a.agent_id?`<span>Agent: ${a.agent_id}</span>`:''}
+            ${a.actual_value!=null?`<span>Valeur: ${a.actual_value}</span>`:''}
+            ${a.threshold_value!=null?`<span>Seuil: ${a.threshold_value}</span>`:''}
+            <span>${ts}</span>
+          </div>
+        </div>
+        ${isOpen?`<div class="flex gap-2 shrink-0">
+          <button onclick="acknowledgeAlert('${a.id}')" class="px-3 py-1.5 rounded-lg bg-blue-600/20 text-blue-400 border border-blue-500/30 text-xs hover:bg-blue-600/30"><i class="fas fa-eye mr-1"></i>Voir</button>
+          <button onclick="resolveAlert('${a.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 text-xs hover:bg-emerald-600/30"><i class="fas fa-check mr-1"></i>Résoudre</button>
+        </div>`:`<span class="text-xs text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded-full">✓ ${a.status}</span>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function acknowledgeAlert(id){try{await fetch(_API+'/api/alerts/'+id+'/acknowledge',{method:'PATCH'});loadAlerts();}catch(e){}}
+async function resolveAlert(id){try{await fetch(_API+'/api/alerts/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'resolved'})});loadAlerts();}catch(e){}}
+document.addEventListener('DOMContentLoaded',()=>{loadAlerts();setInterval(loadAlerts,10000);});
+</script>
+<div id="notificationContainer" class="toast hidden glass rounded-2xl p-4 shadow-2xl"><div class="flex items-start gap-3"><i id="notificationIcon" class="fas fa-info-circle mt-1 text-blue-400"></i><div class="min-w-0 flex-1"><p id="notificationTitle" class="font-bold">Notification</p><p id="notificationMessage" class="mt-1 text-sm text-slate-300">Message</p></div><button onclick="hideNotification()" class="text-slate-400 transition hover:text-white"><i class="fas fa-times"></i></button></div></div>
+<script src="js/auth.js?v=20260306-3"></script><script src="js/qos-dashboard.js?v=20260312-3"></script></body></html>

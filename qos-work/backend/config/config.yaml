@@ -1,0 +1,140 @@
+# QoS Supervision System Configuration
+# This file contains all system-wide configuration settings
+
+system:
+  name: "QoS Supervision System"
+  version: "1.0.0"
+  environment: "development"  # development, staging, production
+  debug: true
+
+# API Configuration
+api:
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins:
+    - "http://localhost:8081"
+    - "http://localhost:3000"
+  jwt_secret: "your-secret-key-change-in-production"
+  jwt_expire_minutes: 30
+
+# Database Configuration
+database:
+  url: "sqlite:///./qos_supervision.db"
+  # For PostgreSQL: "postgresql://user:password@localhost/qos_supervision"
+  echo: false  # Set to true to log SQL queries
+
+# Edge Agent Configuration
+agents:
+  collection_interval: 5  # seconds
+  buffer_file: "metrics_buffer.json"
+  max_retries: 3
+  retry_delay: 5  # seconds
+  default_location: "unknown"
+  
+  # Metric thresholds for validation
+  thresholds:
+    max_latency: 1000.0  # ms
+    max_packet_loss: 100.0  # %
+    max_cpu_usage: 100.0  # %
+    max_ram_usage: 100.0  # %
+
+# Statistical Analysis Configuration
+analytics:
+  moving_average_window: 10
+  z_score_threshold: 3.0
+  spike_threshold: 2.0
+  trend_window: 30
+  
+  # Alert thresholds
+  alert_thresholds:
+    latency:
+      warning: 100.0
+      critical: 200.0
+    packet_loss:
+      warning: 2.0
+      critical: 5.0
+    cpu_usage:
+      warning: 80.0
+      critical: 95.0
+    ram_usage:
+      warning: 85.0
+      critical: 95.0
+    jitter:
+      warning: 10.0
+      critical: 20.0
+
+# Machine Learning Configuration
+ml:
+  # In production we mount host ./models into /app/models (see docker-compose.yml)
+  models_dir: "models"
+  
+  qos_predictor:
+    sequence_length: 20
+    features:
+      - latency
+      - jitter
+      - packet_loss
+      - throughput
+    prediction_horizon: 5  # minutes
+    
+  anomaly_detector:
+    sequence_length: 30
+    features:
+      - packet_rate
+      - byte_rate
+      - connection_rate
+      - unique_ports
+      - unique_ips
+      - packet_size_avg
+      - tcp_syn_ratio
+      - udp_ratio
+      - icmp_ratio
+      - error_rate
+    detection_threshold: 0.7
+
+# Alert Management Configuration
+alerts:
+  suppression_window_minutes: 60
+  auto_resolve_days: 7
+  
+  # Severity colors for dashboard
+  severity_colors:
+    critical: "#dc2626"
+    high: "#ea580c"
+    medium: "#ca8a04"
+    low: "#16a34a"
+    info: "#2563eb"
+
+# Optimization Engine Configuration
+optimization:
+  max_recommendations_per_agent: 10
+  
+  # Impact simulation factors
+  impact_factors:
+    reroute: 0.30
+    load_balance: 0.50
+    scale_up: 0.80
+    compress_data: 0.30
+    cache_optimize: 0.25
+    rate_limit: 0.10
+
+# Dashboard Configuration
+dashboard:
+  refresh_interval_seconds: 5
+  metrics_history_hours: 24
+  websocket_enabled: true
+  
+  # Default views
+  default_views:
+    - realtime
+    - trends
+    - predictions
+    - alerts
+
+# Logging Configuration
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "qos_supervision.log"
+  max_size_mb: 10
+  backup_count: 5

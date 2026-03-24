@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store,no-cache,must-revalidate">
+<title>Topologie Réseau — QoS AT</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="css/dashboard.css?v=3">
+<style>
+.topo-canvas-wrap { position:relative; width:100%; }
+#topo-canvas { width:100%!important; cursor:crosshair; border-radius:1rem; background:rgba(9,17,31,0.6); }
+.node-tooltip { position:absolute; pointer-events:none; background:rgba(15,23,42,0.95); border:1px solid rgba(148,163,184,0.2); border-radius:.75rem; padding:.75rem 1rem; font-size:.75rem; color:#e2e8f0; min-width:160px; z-index:10; display:none; box-shadow:0 8px 32px rgba(0,0,0,.5); }
+</style>
+</head>
+<body class="min-h-screen">
+
+<header class="glass sticky top-0 z-40 border-b border-white/5">
+  <div class="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-4">
+    <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+      <div class="flex items-center gap-5">
+        <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/5 p-2 backdrop-blur-lg border border-white/10 shadow-xl hover:scale-105 transition-all"><img src="images/logo.png" alt="AT" class="w-full h-full object-contain"></div>
+        <div><h1 class="text-3xl font-bold tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">Supervision QoS</h1><p class="text-sm font-medium text-slate-400">Algérie Télécom — Gestion Centrale du Réseau</p></div>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 text-sm">
+        <div class="glass flex items-center gap-2 rounded-full px-4 py-2"><span id="connection-status" class="status-dot bg-slate-400"></span><span id="status-text">Initialisation</span></div>
+        <div class="glass rounded-full px-4 py-2 text-slate-300"><i class="far fa-clock mr-2"></i>MAJ: <span id="last-update">--:--:--</span></div>
+        <div class="glass rounded-full px-4 py-2 text-slate-300"><i class="far fa-calendar-alt mr-2"></i><span id="currentTime">--</span></div>
+        <button onclick="triggerManualRefresh()" class="rounded-full bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-500"><i class="fas fa-sync-alt mr-2"></i>Actualiser</button>
+        <button onclick="toggleNotifications()" class="relative rounded-full bg-slate-800 px-4 py-2 font-semibold text-white hover:bg-slate-700"><i class="fas fa-bell mr-2"></i>Alertes<span id="notificationBadge" class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">0</span></button>
+        <div id="userInfo" class="glass rounded-full px-3 py-2"></div>
+      </div>
+    </div>
+    <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">API</p><p id="system-api-status" class="mt-2 text-lg font-semibold">--</p></div>
+      <div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">Modèle IA</p><p id="system-ai-status" class="mt-2 text-lg font-semibold">--</p></div>
+      <div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">Agents</p><p id="system-agents-status" class="mt-2 text-lg font-semibold">--</p></div>
+      <div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">Score QoS</p><p id="system-db-status" class="mt-2 text-lg font-semibold">--</p></div>
+    </div>
+  </div>
+</header>
+
+<nav class="mx-auto mt-4 max-w-7xl px-6">
+  <div class="glass flex gap-2 overflow-x-auto rounded-2xl p-2">
+    <a href="/dashboard.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-gauge-high mr-2"></i>Vue globale</a>
+    <a href="/metrics.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-chart-line mr-2"></i>Métriques</a>
+    <a href="/agents.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-server mr-2"></i>Agents</a>
+    <a href="/anomalies.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-shield-alt mr-2"></i>Anomalies</a>
+    <a href="/predictions.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-brain mr-2"></i>Prédictions</a>
+    <a href="/alerts.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-triangle-exclamation mr-2"></i>Alertes</a>
+    <a href="/optimizations.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-sliders mr-2"></i>Optimisations</a>
+    <a href="/history.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-clock-rotate-left mr-2"></i>Historique</a>
+    <a href="/topology.html" class="tab-btn tab-active rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-network-wired mr-2"></i>Topologie</a>
+  </div>
+</nav>
+
+<main class="mx-auto max-w-7xl px-6 py-6 space-y-6">
+
+  <!-- Légende + contrôles -->
+  <div class="glass rounded-2xl p-4 flex flex-wrap items-center gap-6 justify-between">
+    <div class="flex items-center gap-5 text-sm">
+      <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-400 inline-block"></span>Excellent (&lt;50ms)</span>
+      <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-yellow-400 inline-block"></span>Dégradé (50–120ms)</span>
+      <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span>Critique (&gt;120ms)</span>
+      <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-slate-500 inline-block"></span>Hors ligne</span>
+    </div>
+    <div class="flex gap-2">
+      <button onclick="loadTopology()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-500"><i class="fas fa-sync-alt mr-2"></i>Actualiser</button>
+      <button onclick="resetView()" class="px-4 py-2 rounded-xl bg-slate-700 text-slate-300 text-sm hover:bg-slate-600"><i class="fas fa-expand mr-2"></i>Réinitialiser</button>
+    </div>
+  </div>
+
+  <!-- Carte Algérie + Canvas topologie -->
+  <div class="glass rounded-2xl p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold flex items-center gap-2"><i class="fas fa-map text-blue-400"></i>Carte Réseau — Algérie</h2>
+      <span class="text-xs text-slate-500">Cliquez sur un nœud pour les détails</span>
+    </div>
+    <div class="topo-canvas-wrap">
+      <canvas id="topo-canvas" height="520"></canvas>
+      <div id="node-tooltip" class="node-tooltip"></div>
+    </div>
+  </div>
+
+  <!-- Détail nœud sélectionné -->
+  <div id="node-detail-card" class="glass rounded-2xl p-6 hidden">
+    <div class="flex items-center justify-between mb-4">
+      <h2 id="nd-title" class="text-lg font-semibold">--</h2>
+      <button onclick="document.getElementById('node-detail-card').classList.add('hidden')" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="grid gap-4 grid-cols-2 md:grid-cols-4">
+      <div class="bg-white/5 rounded-xl p-3"><p class="text-xs text-slate-500 mb-1">Statut</p><p id="nd-status" class="font-semibold">--</p></div>
+      <div class="bg-white/5 rounded-xl p-3"><p class="text-xs text-slate-500 mb-1">Latence</p><p id="nd-lat" class="font-semibold font-mono">--</p></div>
+      <div class="bg-white/5 rounded-xl p-3"><p class="text-xs text-slate-500 mb-1">Score QoS</p><p id="nd-score" class="font-semibold">--</p></div>
+      <div class="bg-white/5 rounded-xl p-3"><p class="text-xs text-slate-500 mb-1">Région</p><p id="nd-region" class="font-semibold">--</p></div>
+    </div>
+    <div class="mt-4 flex gap-2">
+      <a id="nd-agents-link" href="/agents.html" class="px-4 py-2 rounded-lg bg-blue-600/20 text-blue-400 border border-blue-500/30 text-sm hover:bg-blue-600/30"><i class="fas fa-server mr-2"></i>Voir agent</a>
+      <a id="nd-anomalies-link" href="/anomalies.html" class="px-4 py-2 rounded-lg bg-amber-600/20 text-amber-400 border border-amber-500/30 text-sm hover:bg-amber-600/30"><i class="fas fa-shield-alt mr-2"></i>Anomalies</a>
+    </div>
+  </div>
+
+  <!-- Tableau nœuds -->
+  <div class="glass rounded-2xl overflow-hidden">
+    <div class="p-4 border-b border-white/5"><h2 class="text-base font-semibold">Détail des Nœuds</h2></div>
+    <div class="table-shell">
+      <table class="data-table text-sm">
+        <thead><tr><th>Agent</th><th>Localisation</th><th>Région</th><th>Statut</th><th>Latence</th><th>Perte</th><th>CPU</th><th>Score QoS</th></tr></thead>
+        <tbody id="topo-table-body"><tr><td colspan="8" class="empty-state">Chargement…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<div id="notificationContainer" class="toast hidden glass rounded-2xl p-4 shadow-2xl">
+  <div class="flex items-start gap-3">
+    <i id="notificationIcon" class="fas fa-info-circle mt-1 text-blue-400"></i>
+    <div class="min-w-0 flex-1"><p id="notificationTitle" class="font-bold">Notification</p><p id="notificationMessage" class="mt-1 text-sm text-slate-300">Message</p></div>
+    <button onclick="hideNotification()" class="text-slate-400 transition hover:text-white"><i class="fas fa-times"></i></button>
+  </div>
+</div>
+
+<script>
+const _API = window.location.protocol==='file:' ? 'http://localhost:8000' : '';
+const _s = (id,v) => { const e=document.getElementById(id); if(e) e.textContent=v; };
+const _c = (id,c) => { const e=document.getElementById(id); if(e) e.style.color=c; };
+
+// ── Algeria bounding box (lon: -8.7 to 12, lat: 18.9 to 37.1) ─────────────
+const DZ_LON_MIN=-8.7, DZ_LON_MAX=12, DZ_LAT_MIN=18.9, DZ_LAT_MAX=37.1;
+
+// 20 Algerian cities with geo coordinates
+const DZ_CITIES = [
+  { id:'alger',       name:'Alger',       lat:36.74, lon:3.06,  region:'Nord'    },
+  { id:'oran',        name:'Oran',        lat:35.69, lon:-0.64, region:'Ouest'   },
+  { id:'constantine', name:'Constantine', lat:36.36, lon:6.61,  region:'Est'     },
+  { id:'annaba',      name:'Annaba',      lat:36.90, lon:7.76,  region:'Est'     },
+  { id:'blida',       name:'Blida',       lat:36.47, lon:2.83,  region:'Nord'    },
+  { id:'setif',       name:'Sétif',       lat:36.19, lon:5.41,  region:'Est'     },
+  { id:'tizi_ouzou',  name:'Tizi Ouzou',  lat:36.71, lon:4.04,  region:'Nord'    },
+  { id:'bejaia',      name:'Béjaïa',      lat:36.75, lon:5.08,  region:'Nord'    },
+  { id:'batna',       name:'Batna',       lat:35.56, lon:6.17,  region:'Est'     },
+  { id:'tlemcen',     name:'Tlemcen',     lat:34.88, lon:-1.32, region:'Ouest'   },
+  { id:'mostaganem',  name:'Mostaganem',  lat:35.93, lon:0.09,  region:'Ouest'   },
+  { id:'tiaret',      name:'Tiaret',      lat:35.37, lon:1.32,  region:'Ouest'   },
+  { id:'biskra',      name:'Biskra',      lat:34.85, lon:5.73,  region:'Sud'     },
+  { id:'ghardaia',    name:'Ghardaïa',    lat:32.49, lon:3.67,  region:'Sud'     },
+  { id:'ouargla',     name:'Ouargla',     lat:31.95, lon:5.32,  region:'Sud'     },
+  { id:'adrar',       name:'Adrar',       lat:27.87, lon:-0.29, region:'Sahara'  },
+  { id:'jijel',       name:'Jijel',       lat:36.82, lon:5.77,  region:'Est'     },
+  { id:'skikda',      name:'Skikda',      lat:36.87, lon:6.90,  region:'Est'     },
+  { id:'souk_ahras',  name:'Souk Ahras',  lat:36.28, lon:7.95,  region:'Est'     },
+  { id:'tamanrasset', name:'Tamanrasset', lat:22.78, lon:5.52,  region:'Sahara'  },
+];
+
+// Connectivity (backbone links between cities)
+const LINKS = [
+  ['alger','oran'],['alger','blida'],['alger','tizi_ouzou'],['alger','bejaia'],
+  ['alger','setif'],['alger','constantine'],['oran','tlemcen'],['oran','mostaganem'],
+  ['mostaganem','tiaret'],['setif','batna'],['setif','jijel'],['constantine','annaba'],
+  ['constantine','setif'],['annaba','skikda'],['annaba','souk_ahras'],['skikda','jijel'],
+  ['batna','biskra'],['biskra','ghardaia'],['ghardaia','ouargla'],['ouargla','tamanrasset'],
+  ['ghardaia','adrar'],['tiaret','ghardaia'],
+];
+
+let _topoData = null, _nodePositions = {}, _scale=1, _offsetX=0, _offsetY=0;
+let _isDragging=false, _lastX=0, _lastY=0;
+
+function calcQoS(m){const lat=+(m.latency||25),loss=+(m.packet_loss||0),cpu=+(m.cpu_usage||40);return Math.round(Math.max(0,Math.min(100,100-Math.min(40,Math.max(0,(lat-30)*0.3))-Math.min(40,loss*8)-Math.min(20,Math.max(0,(cpu-70)*0.5)))));}
+function nodeColor(status,latency){
+  if(status==='offline')return'#64748b';
+  if(status==='warning')return'#f59e0b';
+  if(!latency)return'#3b82f6';
+  return latency<50?'#10b981':latency<120?'#f59e0b':'#ef4444';
+}
+
+// Project geo coords → canvas pixel coords
+function geoToCanvas(lat,lon,W,H){
+  const px=((lon-DZ_LON_MIN)/(DZ_LON_MAX-DZ_LON_MIN))*W*0.88+W*0.06;
+  const py=((DZ_LAT_MAX-lat)/(DZ_LAT_MAX-DZ_LAT_MIN))*H*0.88+H*0.06;
+  return [px,py];
+}
+
+function drawAlgeriaOutline(ctx,W,H){
+  // Simplified Algeria outline using major border points
+  const borderPoints=[
+    [37.1,-1.6],[37.1,1.5],[36.9,3.2],[36.7,5.0],[37.1,6.5],[37.1,8.3],[36.5,9.5],
+    [34.7,11.6],[33.2,11.6],[32.0,9.0],[30.5,9.5],[28.0,9.2],[23.5,8.0],[21.4,5.5],
+    [20.0,2.0],[19.0,-1.5],[20.0,-4.8],[21.3,-5.2],[23.0,-5.2],[24.5,-4.8],
+    [26.0,-3.5],[29.0,-2.0],[30.0,0.0],[30.5,2.8],[32.0,4.0],[34.0,1.0],[35.5,-1.6],[37.1,-1.6]
+  ];
+  ctx.beginPath();
+  borderPoints.forEach(([lat,lon],i)=>{
+    const[x,y]=geoToCanvas(lat,lon,W,H);
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.closePath();
+  ctx.fillStyle='rgba(30,58,95,0.15)';
+  ctx.fill();
+  ctx.strokeStyle='rgba(99,130,181,0.25)';
+  ctx.lineWidth=1.5;
+  ctx.stroke();
+}
+
+function drawTopology(nodes){
+  const canvas=document.getElementById('topo-canvas');
+  if(!canvas)return;
+  canvas.width=canvas.offsetWidth||900;
+  const W=canvas.width, H=canvas.height=520;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+
+  // Background gradient
+  const bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'rgba(9,17,31,0.8)');bg.addColorStop(1,'rgba(15,30,55,0.6)');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+
+  // Algeria outline
+  drawAlgeriaOutline(ctx,W,H);
+
+  // Build node map from backend + merge with DZ_CITIES
+  const nodeMap={};
+  nodes.forEach(n=>{ nodeMap[n.agent_id||n.id]=n; });
+
+  // Compute positions for all DZ cities
+  DZ_CITIES.forEach(city=>{
+    const[px,py]=geoToCanvas(city.lat,city.lon,W,H);
+    city._x=px; city._y=py;
+    _nodePositions[city.id]={x:px,y:py,city};
+  });
+
+  // Draw links
+  ctx.lineWidth=1.5;
+  LINKS.forEach(([a,b])=>{
+    const na=DZ_CITIES.find(c=>c.id===a);
+    const nb=DZ_CITIES.find(c=>c.id===b);
+    if(!na||!nb)return;
+    const nodeA=nodeMap[`agent_${a}`]||nodeMap[a]||{status:'offline'};
+    const nodeB=nodeMap[`agent_${b}`]||nodeMap[b]||{status:'offline'};
+    const bothOnline=nodeA.status==='online'&&nodeB.status==='online';
+    ctx.beginPath();
+    ctx.moveTo(na._x,na._y);
+    ctx.lineTo(nb._x,nb._y);
+    ctx.strokeStyle=bothOnline?'rgba(59,130,246,0.4)':'rgba(100,116,139,0.2)';
+    ctx.setLineDash(bothOnline?[]:[4,4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Latency on link
+    if(bothOnline&&nodeA.latency){
+      const mx=(na._x+nb._x)/2, my=(na._y+nb._y)/2;
+      const avgLat=((nodeA.latency||30)+(nodeB.latency||30))/2;
+      ctx.fillStyle='rgba(9,17,31,0.8)';
+      ctx.beginPath();ctx.roundRect(mx-14,my-7,28,13,3);ctx.fill();
+      ctx.fillStyle='#94a3b8';ctx.font='8px monospace';ctx.textAlign='center';
+      ctx.fillText(avgLat.toFixed(0)+'ms',mx,my+4);
+    }
+  });
+
+  // Draw city nodes
+  DZ_CITIES.forEach(city=>{
+    const node=nodeMap[`agent_${city.id}`]||nodeMap[city.id]||{};
+    const col=nodeColor(node.status,node.latency);
+    const isOnline=node.status==='online';
+    const r=isOnline?10:7;
+
+    // Glow
+    if(isOnline){
+      const glow=ctx.createRadialGradient(city._x,city._y,r,city._x,city._y,r*2.5);
+      glow.addColorStop(0,col+'55');glow.addColorStop(1,col+'00');
+      ctx.beginPath();ctx.arc(city._x,city._y,r*2.5,0,Math.PI*2);ctx.fillStyle=glow;ctx.fill();
+    }
+
+    // Circle
+    ctx.beginPath();ctx.arc(city._x,city._y,r,0,Math.PI*2);
+    ctx.fillStyle=isOnline?col:col+'80';ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=1;ctx.stroke();
+
+    // City label
+    ctx.fillStyle='#e2e8f0';ctx.font=`${isOnline?'bold ':''} 10px sans-serif`;ctx.textAlign='center';
+    ctx.fillText(city.name,city._x,city._y+r+12);
+
+    // Latency under label
+    if(node.latency){
+      ctx.fillStyle=col;ctx.font='9px monospace';
+      ctx.fillText(node.latency.toFixed?.(0)+' ms',city._x,city._y+r+22);
+    }
+  });
+}
+
+// ── Node click detection ─────────────────────────────────────────────────
+function getCanvasCoords(e,canvas){
+  const rect=canvas.getBoundingClientRect();
+  return{x:(e.clientX-rect.left)*(canvas.width/rect.width),y:(e.clientY-rect.top)*(canvas.height/rect.height)};
+}
+
+function setupCanvasInteraction(nodes){
+  const canvas=document.getElementById('topo-canvas');
+  if(!canvas)return;
+  const tooltip=document.getElementById('node-tooltip');
+  const nodeMap={};nodes.forEach(n=>nodeMap[n.agent_id||n.id]=n);
+
+  canvas.addEventListener('mousemove',e=>{
+    const{x,y}=getCanvasCoords(e,canvas);
+    let hovered=null;
+    DZ_CITIES.forEach(city=>{
+      const dx=x-city._x,dy=y-city._y;
+      if(Math.sqrt(dx*dx+dy*dy)<14)hovered=city;
+    });
+    if(hovered){
+      canvas.style.cursor='pointer';
+      const node=nodeMap[`agent_${hovered.id}`]||nodeMap[hovered.id]||{};
+      const rect=canvas.getBoundingClientRect();
+      tooltip.style.display='block';
+      tooltip.style.left=(e.clientX-rect.left+15)+'px';
+      tooltip.style.top=(e.clientY-rect.top-10)+'px';
+      const score=node.status==='online'?calcQoS({latency:node.latency||30,packet_loss:node.packet_loss||0,cpu_usage:node.cpu_usage||40}):0;
+      tooltip.innerHTML=`<div class="font-bold mb-1">${hovered.name}</div><div class="text-slate-400">Région: ${hovered.region}</div><div>Statut: <span style="color:${nodeColor(node.status,node.latency)}">${node.status||'inconnu'}</span></div>${node.latency?`<div>Latence: <strong>${node.latency.toFixed?.(0)} ms</strong></div>`:''}${node.cpu_usage?`<div>CPU: ${node.cpu_usage.toFixed?.(0)}%</div>`:''}${node.status==='online'?`<div>Score QoS: <strong>${score}/100</strong></div>`:''}`;
+    } else {
+      canvas.style.cursor='crosshair';
+      tooltip.style.display='none';
+    }
+  });
+
+  canvas.addEventListener('click',e=>{
+    const{x,y}=getCanvasCoords(e,canvas);
+    DZ_CITIES.forEach(city=>{
+      const dx=x-city._x,dy=y-city._y;
+      if(Math.sqrt(dx*dx+dy*dy)<14)openNodeDetail(city,nodeMap[`agent_${city.id}`]||nodeMap[city.id]||{});
+    });
+  });
+}
+
+function openNodeDetail(city,node){
+  const card=document.getElementById('node-detail-card');
+  card.classList.remove('hidden');
+  _s('nd-title',`📍 ${city.name} — ${city.region}`);
+  const statusLabel=node.status==='online'?'🟢 Actif':node.status==='warning'?'🟡 Avertissement':'🔴 Hors ligne';
+  _s('nd-status',statusLabel);
+  _s('nd-lat',node.latency!=null?node.latency.toFixed?.(1)+' ms':'--');
+  const score=node.status==='online'?calcQoS({latency:node.latency||30,packet_loss:node.packet_loss||0,cpu_usage:node.cpu_usage||40}):0;
+  _s('nd-score',node.status==='online'?score+'/100':'--');
+  _c('nd-score',score>=80?'#10b981':score>=60?'#3b82f6':score>=40?'#f59e0b':'#ef4444');
+  _s('nd-region',city.region);
+  card.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function renderNodeTable(nodes){
+  const tbody=document.getElementById('topo-table-body');if(!tbody)return;
+  const nodeMap={};nodes.forEach(n=>nodeMap[n.agent_id||n.id]=n);
+  tbody.innerHTML=DZ_CITIES.map(city=>{
+    const n=nodeMap[`agent_${city.id}`]||nodeMap[city.id]||{};
+    const col=nodeColor(n.status,n.latency);
+    const score=n.status==='online'?calcQoS({latency:n.latency||30,packet_loss:n.packet_loss||0,cpu_usage:n.cpu_usage||40}):0;
+    const dc=n.status==='online'?'status-online':n.status==='warning'?'status-warning':'status-offline';
+    const lbl=n.status==='online'?'Actif':n.status==='warning'?'Avertissement':'Hors ligne';
+    return `<tr class="cursor-pointer hover:bg-white/5" onclick="openNodeDetail(DZ_CITIES.find(c=>c.id==='${city.id}'),{})">
+      <td class="font-mono text-blue-300 text-xs">agent_${city.id}</td>
+      <td class="font-medium">${city.name}</td>
+      <td class="text-slate-400 text-xs">${city.region}</td>
+      <td><span class="status-pill ${dc}">${lbl}</span></td>
+      <td class="font-mono" style="color:${col}">${n.latency!=null?n.latency.toFixed?.(1)+' ms':'--'}</td>
+      <td class="font-mono">${n.packet_loss!=null?n.packet_loss.toFixed?.(2)+'%':'--'}</td>
+      <td class="font-mono">${n.cpu_usage!=null?n.cpu_usage.toFixed?.(0)+'%':'--'}</td>
+      <td class="font-mono font-bold" style="color:${nodeColor(n.status,n.latency)}">${n.status==='online'?score+'/100':'--'}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function loadTopology(){
+  let nodes=[];
+  try{
+    const data=await fetch(_API+'/api/agents/status').then(r=>r.json());
+    nodes=Array.isArray(data)?data:(data.nodes||[]);
+  }catch(e){}
+
+  // Also try /api/topology for extra data
+  try{
+    const topo=await fetch(_API+'/api/topology').then(r=>r.json());
+    if(topo.nodes?.length>nodes.length)nodes=topo.nodes;
+  }catch(e){}
+
+  _topoData=nodes;
+  drawTopology(nodes);
+  setupCanvasInteraction(nodes);
+  renderNodeTable(nodes);
+
+  const on=nodes.filter(n=>n.status==='online').length;
+  _s('system-agents-status',`${on}/${nodes.length} actifs`);
+  _c('system-agents-status',on===nodes.length&&nodes.length>0?'#10b981':on>0?'#f59e0b':'#ef4444');
+}
+
+function resetView(){ if(_topoData)drawTopology(_topoData); }
+window.addEventListener('resize',()=>{if(_topoData)drawTopology(_topoData);});
+
+document.addEventListener('DOMContentLoaded',()=>{
+  loadTopology();
+  setInterval(loadTopology,30000);
+});
+</script>
+<script src="js/auth.js?v=20260306-3"></script>
+<script src="js/qos-dashboard.js?v=20260312-3"></script>
+</body></html>

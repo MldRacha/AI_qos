@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta http-equiv="Cache-Control" content="no-store,no-cache,must-revalidate"><title>Optimisations — QoS AT</title><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script><script src="https://cdn.tailwindcss.com"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link rel="stylesheet" href="css/dashboard.css?v=3"></head><body class="min-h-screen"><header class="glass sticky top-0 z-40 border-b border-white/5"><div class="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-4"><div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between"><div class="flex items-center gap-5"><div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/5 p-2 backdrop-blur-lg border border-white/10 shadow-xl hover:scale-105 transition-all"><img src="images/logo.png" alt="AT" class="w-full h-full object-contain"></div><div><h1 class="text-3xl font-bold tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">Supervision QoS</h1><p class="text-sm font-medium text-slate-400">Algérie Télécom — Gestion Centrale du Réseau</p></div></div><div class="flex flex-wrap items-center gap-3 text-sm"><div class="glass flex items-center gap-2 rounded-full px-4 py-2"><span id="connection-status" class="status-dot bg-slate-400"></span><span id="status-text">Initialisation</span></div><div class="glass rounded-full px-4 py-2 text-slate-300"><i class="far fa-clock mr-2"></i>MAJ: <span id="last-update">--:--:--</span></div><div class="glass rounded-full px-4 py-2 text-slate-300"><i class="far fa-calendar-alt mr-2"></i><span id="currentTime">--</span></div><button onclick="triggerManualRefresh()" class="rounded-full bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-500"><i class="fas fa-sync-alt mr-2"></i>Actualiser</button><button onclick="toggleNotifications()" class="relative rounded-full bg-slate-800 px-4 py-2 font-semibold text-white hover:bg-slate-700"><i class="fas fa-bell mr-2"></i>Alertes<span id="notificationBadge" class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">0</span></button><div id="userInfo" class="glass rounded-full px-3 py-2"></div></div></div><div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4"><div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">API</p><p id="system-api-status" class="mt-2 text-lg font-semibold">--</p></div><div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">Modèle IA</p><p id="system-ai-status" class="mt-2 text-lg font-semibold">--</p></div><div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">Agents</p><p id="system-agents-status" class="mt-2 text-lg font-semibold">--</p></div><div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">Score QoS</p><p id="system-db-status" class="mt-2 text-lg font-semibold">--</p></div></div></div></header><nav class="mx-auto mt-4 max-w-7xl px-6"><div class="glass flex gap-2 overflow-x-auto rounded-2xl p-2"><a href="/dashboard.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-gauge-high mr-2"></i>Vue globale</a>
+    <a href="/metrics.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-chart-line mr-2"></i>Métriques</a>
+    <a href="/agents.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-server mr-2"></i>Agents</a>
+    <a href="/anomalies.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-shield-alt mr-2"></i>Anomalies</a>
+    <a href="/predictions.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-brain mr-2"></i>Prédictions</a>
+    <a href="/alerts.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-triangle-exclamation mr-2"></i>Alertes</a>
+    <a href="/optimizations.html" class="tab-btn tab-active rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-sliders mr-2"></i>Optimisations</a>
+    <a href="/history.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-clock-rotate-left mr-2"></i>Historique</a>
+    <a href="/topology.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-network-wired mr-2"></i>Topologie</a>
+    </div></nav>
+<main class="mx-auto max-w-7xl px-6 py-6 space-y-6">
+  <div class="grid gap-4 grid-cols-2 md:grid-cols-4">
+    <div class="metric-card p-5 text-center"><p class="text-xs text-slate-400">Recommandations</p><p id="opt-total" class="text-3xl font-bold mt-2">--</p></div>
+    <div class="metric-card p-5 text-center"><p class="text-xs text-slate-400">Haute priorité</p><p id="opt-high" class="text-3xl font-bold text-red-400 mt-2">--</p></div>
+    <div class="metric-card p-5 text-center"><p class="text-xs text-emerald-400">Appliquées</p><p id="opt-applied" class="text-3xl font-bold text-emerald-400 mt-2">--</p></div>
+    <div class="metric-card p-5 text-center"><p class="text-xs text-slate-400">Impact moy.</p><p id="opt-impact" class="text-3xl font-bold text-blue-400 mt-2">--</p></div>
+  </div>
+
+  <div class="glass rounded-2xl p-5">
+    <div class="flex items-center gap-2 mb-4"><i class="fas fa-sliders text-blue-400"></i><h2 class="text-lg font-semibold">Recommandations Intelligentes</h2><span class="ml-auto text-xs text-slate-500">Basé sur LSTM + Anomalies</span></div>
+    <div id="opt-list" class="space-y-4"><p class="text-slate-500 text-sm">Chargement…</p></div>
+  </div>
+</main>
+<script>
+const _API=window.location.protocol==='file:'?'http://localhost:8000':'';
+const _s=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+const PRIO_COLORS={high:'red',medium:'yellow',low:'blue'};
+const TYPE_ICONS={rerouting:'fa-route',load_balancing:'fa-balance-scale',qos_tuning:'fa-sliders',bandwidth_upgrade:'fa-arrow-up',latency_reduction:'fa-stopwatch',cache_optimization:'fa-database'};
+
+async function loadOptimizations(){
+  try{
+    const data=await fetch(_API+'/api/optimizations?limit=20').then(r=>r.json());
+    const items=Array.isArray(data)?data:(data.optimizations||data.items||[]);
+    _s('opt-total',items.length);
+    _s('opt-high',items.filter(o=>o.priority==='high'||o.impact_score>0.7).length);
+    _s('opt-applied',items.filter(o=>o.status==='applied'||o.status==='implemented').length);
+    const avgImpact=items.reduce((s,o)=>s+(o.impact_score||0),0)/Math.max(items.length,1);
+    _s('opt-impact','-'+(avgImpact*30).toFixed(0)+'% lat');
+    const el=document.getElementById('opt-list');
+    if(!items.length){el.innerHTML='<p class="text-slate-500 text-sm text-center py-4">Aucune recommandation disponible. Les agents doivent envoyer des métriques.</p>';return;}
+    el.innerHTML=items.map(o=>{
+      const pc=PRIO_COLORS[o.priority]||'slate';
+      const icon=TYPE_ICONS[o.optimization_type]||'fa-lightbulb';
+      const impact=o.impact_score!=null?(o.impact_score*100).toFixed(0)+'%':'--';
+      const latImpact=o.estimated_latency_improvement!=null?'-'+o.estimated_latency_improvement.toFixed(0)+'ms':'--';
+      const isApplied=o.status==='applied'||o.status==='implemented';
+      return `<div class="rounded-xl border border-${pc}-500/20 bg-${pc}-500/5 p-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-2">
+              <i class="fas ${icon} text-${pc}-400"></i>
+              <span class="font-semibold text-white">${o.title||o.optimization_type||'Optimisation'}</span>
+              <span class="text-xs bg-${pc}-500/20 text-${pc}-400 px-2 py-0.5 rounded-full">${o.priority||'medium'}</span>
+            </div>
+            <p class="text-sm text-slate-300 mb-3">${o.description||o.recommendation||''}</p>
+            <div class="flex flex-wrap gap-4 text-xs">
+              ${latImpact!=='--'?`<div class="flex items-center gap-1 bg-emerald-500/10 text-emerald-400 px-3 py-1 rounded-full"><i class="fas fa-arrow-down mr-1"></i>Latence: ${latImpact}</div>`:''}
+              ${impact!=='--'?`<div class="flex items-center gap-1 bg-blue-500/10 text-blue-400 px-3 py-1 rounded-full"><i class="fas fa-star mr-1"></i>Impact: ${impact}</div>`:''}
+              ${o.agent_id?`<span class="text-slate-500">Agent: ${o.agent_id}</span>`:''}
+            </div>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            ${!isApplied?`<button onclick="applyOptimization('${o.id}')" class="px-4 py-2 rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 text-sm hover:bg-emerald-600/30"><i class="fas fa-check mr-1"></i>Appliquer</button>
+            <button onclick="rejectOptimization('${o.id}')" class="px-4 py-2 rounded-lg bg-slate-700 text-slate-400 text-sm hover:bg-slate-600"><i class="fas fa-times mr-1"></i>Rejeter</button>`
+            :`<span class="text-emerald-400 text-sm flex items-center gap-1"><i class="fas fa-check-circle"></i>Appliquée</span>`}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }catch(e){document.getElementById('opt-list').innerHTML='<p class="text-slate-500 text-sm">Chargement des recommandations…</p>';}
+}
+async function applyOptimization(id){try{await fetch(_API+'/api/optimizations/'+id+'/apply',{method:'POST'});loadOptimizations();}catch(e){alert('Appliqué (simulation)');}}
+async function rejectOptimization(id){try{await fetch(_API+'/api/optimizations/'+id+'/reject',{method:'POST'});loadOptimizations();}catch(e){}}
+document.addEventListener('DOMContentLoaded',()=>{loadOptimizations();setInterval(loadOptimizations,30000);});
+</script>
+<div id="notificationContainer" class="toast hidden glass rounded-2xl p-4 shadow-2xl"><div class="flex items-start gap-3"><i id="notificationIcon" class="fas fa-info-circle mt-1 text-blue-400"></i><div class="min-w-0 flex-1"><p id="notificationTitle" class="font-bold">Notification</p><p id="notificationMessage" class="mt-1 text-sm text-slate-300">Message</p></div><button onclick="hideNotification()" class="text-slate-400 transition hover:text-white"><i class="fas fa-times"></i></button></div></div>
+<script src="js/auth.js?v=20260306-3"></script><script src="js/qos-dashboard.js?v=20260312-3"></script></body></html>

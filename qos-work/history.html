@@ -1,0 +1,181 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta http-equiv="Cache-Control" content="no-store,no-cache,must-revalidate"><title>Historique — QoS AT</title><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script><script src="https://cdn.tailwindcss.com"></script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link rel="stylesheet" href="css/dashboard.css?v=3"></head><body class="min-h-screen"><header class="glass sticky top-0 z-40 border-b border-white/5"><div class="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-4"><div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between"><div class="flex items-center gap-5"><div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/5 p-2 backdrop-blur-lg border border-white/10 shadow-xl hover:scale-105 transition-all"><img src="images/logo.png" alt="AT" class="w-full h-full object-contain"></div><div><h1 class="text-3xl font-bold tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">Supervision QoS</h1><p class="text-sm font-medium text-slate-400">Algérie Télécom — Gestion Centrale du Réseau</p></div></div><div class="flex flex-wrap items-center gap-3 text-sm"><div class="glass flex items-center gap-2 rounded-full px-4 py-2"><span id="connection-status" class="status-dot bg-slate-400"></span><span id="status-text">Initialisation</span></div><div class="glass rounded-full px-4 py-2 text-slate-300"><i class="far fa-clock mr-2"></i>MAJ: <span id="last-update">--:--:--</span></div><div class="glass rounded-full px-4 py-2 text-slate-300"><i class="far fa-calendar-alt mr-2"></i><span id="currentTime">--</span></div><button onclick="triggerManualRefresh()" class="rounded-full bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-500"><i class="fas fa-sync-alt mr-2"></i>Actualiser</button><button onclick="toggleNotifications()" class="relative rounded-full bg-slate-800 px-4 py-2 font-semibold text-white hover:bg-slate-700"><i class="fas fa-bell mr-2"></i>Alertes<span id="notificationBadge" class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">0</span></button><div id="userInfo" class="glass rounded-full px-3 py-2"></div></div></div><div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4"><div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">API</p><p id="system-api-status" class="mt-2 text-lg font-semibold">--</p></div><div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">Modèle IA</p><p id="system-ai-status" class="mt-2 text-lg font-semibold">--</p></div><div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">Agents</p><p id="system-agents-status" class="mt-2 text-lg font-semibold">--</p></div><div class="mini-status-card"><p class="text-xs uppercase tracking-[0.2em] text-slate-500">Score QoS</p><p id="system-db-status" class="mt-2 text-lg font-semibold">--</p></div></div></div></header><nav class="mx-auto mt-4 max-w-7xl px-6"><div class="glass flex gap-2 overflow-x-auto rounded-2xl p-2"><a href="/dashboard.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-gauge-high mr-2"></i>Vue globale</a>
+    <a href="/metrics.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-chart-line mr-2"></i>Métriques</a>
+    <a href="/agents.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-server mr-2"></i>Agents</a>
+    <a href="/anomalies.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-shield-alt mr-2"></i>Anomalies</a>
+    <a href="/predictions.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-brain mr-2"></i>Prédictions</a>
+    <a href="/alerts.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-triangle-exclamation mr-2"></i>Alertes</a>
+    <a href="/optimizations.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-sliders mr-2"></i>Optimisations</a>
+    <a href="/history.html" class="tab-btn tab-active rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-clock-rotate-left mr-2"></i>Historique</a>
+    <a href="/topology.html" class="tab-btn rounded-xl px-4 py-2 font-semibold whitespace-nowrap"><i class="fas fa-network-wired mr-2"></i>Topologie</a>
+    </div></nav>
+<main class="mx-auto max-w-7xl px-6 py-6 space-y-6">
+
+  <!-- Filtres date + agent -->
+  <div class="glass rounded-2xl p-4 flex flex-wrap gap-4 items-center">
+    <div class="flex items-center gap-2">
+      <i class="fas fa-calendar text-slate-400"></i>
+      <label class="text-sm text-slate-300">Du</label>
+      <input id="hist-from" type="date" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-white outline-none text-sm">
+      <label class="text-sm text-slate-300">Au</label>
+      <input id="hist-to" type="date" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-white outline-none text-sm">
+    </div>
+    <select id="hist-agent" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-white outline-none text-sm">
+      <option value="">Tous les agents</option>
+    </select>
+    <select id="hist-type" onchange="loadHistory()" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-white outline-none text-sm">
+      <option value="metrics">Métriques</option>
+      <option value="anomalies">Anomalies</option>
+      <option value="alerts">Alertes</option>
+    </select>
+    <button onclick="loadHistory()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-500"><i class="fas fa-search mr-2"></i>Rechercher</button>
+    <div class="ml-auto flex gap-2">
+      <a id="export-csv-link" href="/api/export/metrics.csv?days=7" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-600"><i class="fas fa-file-csv mr-2"></i>CSV</a>
+      <a href="/api/export/report.pdf" class="px-4 py-2 rounded-xl bg-red-700 text-white text-sm font-semibold hover:bg-red-600"><i class="fas fa-file-pdf mr-2"></i>PDF</a>
+    </div>
+  </div>
+
+  <!-- Périodes rapides -->
+  <div class="flex gap-2 flex-wrap">
+    <button onclick="setQuickRange(1)" class="px-3 py-1.5 rounded-lg text-sm bg-white/5 text-slate-400 border border-white/10 hover:bg-white/10">24h</button>
+    <button onclick="setQuickRange(7)" class="px-3 py-1.5 rounded-lg text-sm bg-white/5 text-slate-400 border border-white/10 hover:bg-white/10">7 jours</button>
+    <button onclick="setQuickRange(30)" class="px-3 py-1.5 rounded-lg text-sm bg-white/5 text-slate-400 border border-white/10 hover:bg-white/10">30 jours</button>
+    <span id="hist-count" class="ml-auto text-xs text-slate-500 self-center"></span>
+  </div>
+
+  <!-- Graphique historique -->
+  <div class="glass rounded-2xl p-6">
+    <h2 class="text-base font-semibold mb-4">Évolution Historique</h2>
+    <div class="chart-shell"><canvas id="hist-chart"></canvas></div>
+  </div>
+
+  <!-- Table historique -->
+  <div class="glass rounded-2xl overflow-hidden">
+    <div class="table-shell">
+      <table class="data-table text-sm">
+        <thead>
+          <tr id="hist-thead">
+            <th>Timestamp</th><th>Agent</th><th>Latence</th><th>Bande</th>
+            <th>Perte</th><th>Jitter</th><th>CPU</th><th>Score QoS</th>
+          </tr>
+        </thead>
+        <tbody id="hist-tbody"><tr><td colspan="8" class="empty-state">Sélectionnez une période et cliquez Rechercher</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+<script>
+const _API=window.location.protocol==='file:'?'http://localhost:8000':'';
+const _s=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+let _histChart=null;
+
+function calcQoS(m){const lat=+(m.latency||25),loss=+(m.packet_loss||0),cpu=+(m.cpu_usage||40);return Math.round(Math.max(0,Math.min(100,100-Math.min(40,Math.max(0,(lat-30)*0.3))-Math.min(40,loss*8)-Math.min(20,Math.max(0,(cpu-70)*0.5)))));}
+function qosColor(s){return s>=80?'#10b981':s>=60?'#3b82f6':s>=40?'#f59e0b':'#ef4444';}
+
+function setQuickRange(days){
+  const to=new Date();
+  const from=new Date(to.getTime()-days*86400000);
+  document.getElementById('hist-from').value=from.toISOString().split('T')[0];
+  document.getElementById('hist-to').value=to.toISOString().split('T')[0];
+  document.getElementById('export-csv-link').href=`/api/export/metrics.csv?days=${days}`;
+  loadHistory();
+}
+
+async function loadAgents(){
+  try{
+    const data=await fetch(_API+'/api/agents/status').then(r=>r.json());
+    const sel=document.getElementById('hist-agent');
+    if(Array.isArray(data))data.forEach(a=>{const o=document.createElement('option');o.value=a.agent_id;o.textContent=a.name||a.agent_id;sel.appendChild(o);});
+  }catch(e){}
+}
+
+async function loadHistory(){
+  const type=document.getElementById('hist-type').value;
+  const agent=document.getElementById('hist-agent').value;
+  const from=document.getElementById('hist-from').value;
+  const to=document.getElementById('hist-to').value;
+  const tbody=document.getElementById('hist-tbody');
+  tbody.innerHTML='<tr><td colspan="8" class="empty-state">Chargement…</td></tr>';
+
+  try{
+    let url, data, items=[];
+    if(type==='metrics'){
+      url=_API+'/api/metrics?limit=200'+(agent?'&agent_id='+agent:'');
+      data=await fetch(url).then(r=>r.json());
+      items=Array.isArray(data)?data:(data.items||data.metrics||[]);
+      renderMetricsTable(items);
+      renderHistChart(items,'metrics');
+    } else if(type==='anomalies'){
+      url=_API+'/api/anomalies?limit=100'+(agent?'&agent_id='+agent:'');
+      data=await fetch(url).then(r=>r.json());
+      items=Array.isArray(data)?data:(data.anomalies||data.items||[]);
+      renderAnomalyTable(items);
+    } else {
+      url=_API+'/api/alerts?limit=100'+(agent?'&agent_id='+agent:'');
+      data=await fetch(url).then(r=>r.json());
+      items=Array.isArray(data)?data:(data.items||[]);
+      renderAlertsTable(items);
+    }
+    _s('hist-count',items.length+' résultats');
+  }catch(e){tbody.innerHTML='<tr><td colspan="8" class="empty-state text-red-400">Erreur: '+e.message+'</td></tr>';}
+}
+
+function renderMetricsTable(items){
+  const h=document.getElementById('hist-thead');
+  if(h)h.innerHTML='<tr><th>Timestamp</th><th>Agent</th><th>Latence</th><th>Bande</th><th>Perte</th><th>Jitter</th><th>CPU</th><th>Score QoS</th></tr>';
+  const tbody=document.getElementById('hist-tbody');
+  if(!items.length){tbody.innerHTML='<tr><td colspan="8" class="empty-state">Aucune donnée</td></tr>';return;}
+  tbody.innerHTML=items.slice(0,100).map(m=>{
+    const score=calcQoS(m);const col=qosColor(score);
+    const ts=m.timestamp?new Date(m.timestamp).toLocaleString('fr-FR'):'--';
+    return `<tr><td class="text-xs text-slate-400">${ts}</td><td class="font-mono text-blue-300 text-xs">${m.agent_id||'--'}</td><td class="font-mono">${(m.latency||0).toFixed(1)}</td><td class="font-mono">${(m.throughput||0).toFixed(0)}</td><td class="font-mono">${(m.packet_loss||0).toFixed(2)}</td><td class="font-mono">${(m.jitter||0).toFixed(1)}</td><td class="font-mono">${(m.cpu_usage||0).toFixed(0)}</td><td class="font-mono font-bold" style="color:${col}">${score}</td></tr>`;
+  }).join('');
+  renderHistChart(items,'metrics');
+}
+
+function renderAnomalyTable(items){
+  const h=document.getElementById('hist-thead');
+  if(h)h.innerHTML='<tr><th>Timestamp</th><th>Agent</th><th>Type</th><th>Sévérité</th><th>Score</th><th>Confiance</th><th colspan="2">Détails</th></tr>';
+  const tbody=document.getElementById('hist-tbody');
+  if(!items.length){tbody.innerHTML='<tr><td colspan="8" class="empty-state">Aucune anomalie</td></tr>';return;}
+  const SC={critical:'text-red-400',high:'text-orange-400',medium:'text-yellow-400',low:'text-blue-400',warning:'text-yellow-400'};
+  tbody.innerHTML=items.slice(0,100).map(a=>{
+    const ts=a.detected_at||a.created_at?new Date(a.detected_at||a.created_at).toLocaleString('fr-FR'):'--';
+    const sc=SC[a.severity]||'text-slate-300';
+    return `<tr><td class="text-xs text-slate-400">${ts}</td><td class="font-mono text-blue-300 text-xs">${a.agent_id||'--'}</td><td>${a.anomaly_type||'--'}</td><td class="${sc} font-bold">${a.severity||'--'}</td><td class="font-mono">${a.anomaly_score!=null?(a.anomaly_score*100).toFixed(0)+'%':'--'}</td><td class="font-mono">${a.confidence!=null?(a.confidence*100).toFixed(0)+'%':'--'}</td><td colspan="2" class="text-xs text-slate-400">${(a.details?.indicators||[]).slice(0,1).join(', ')||a.description||''}</td></tr>`;
+  }).join('');
+}
+
+function renderAlertsTable(items){
+  const h=document.getElementById('hist-thead');
+  if(h)h.innerHTML='<tr><th>Timestamp</th><th>Agent</th><th>Titre</th><th>Sévérité</th><th>Source</th><th>Statut</th><th colspan="2">Valeur</th></tr>';
+  const tbody=document.getElementById('hist-tbody');
+  if(!items.length){tbody.innerHTML='<tr><td colspan="8" class="empty-state">Aucune alerte</td></tr>';return;}
+  const SC={critical:'text-red-400',warning:'text-yellow-400',info:'text-blue-400'};
+  tbody.innerHTML=items.slice(0,100).map(a=>{
+    const ts=a.created_at?new Date(a.created_at).toLocaleString('fr-FR'):'--';
+    const sc=SC[a.severity]||'text-slate-300';
+    return `<tr><td class="text-xs text-slate-400">${ts}</td><td class="font-mono text-blue-300 text-xs">${a.agent_id||'--'}</td><td class="text-sm">${a.title||'--'}</td><td class="${sc} font-bold">${a.severity||'--'}</td><td class="text-xs text-slate-400">${a.source||'--'}</td><td class="text-xs">${a.status||'--'}</td><td colspan="2" class="text-xs text-slate-500">${a.actual_value!=null?'Val: '+a.actual_value:''}</td></tr>`;
+  }).join('');
+}
+
+function renderHistChart(items,type){
+  const canvas=document.getElementById('hist-chart');if(!canvas)return;
+  if(_histChart){_histChart.destroy();_histChart=null;}
+  if(!items.length)return;
+  const labels=items.slice(0,50).map(m=>m.timestamp?new Date(m.timestamp).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'');
+  const latData=items.slice(0,50).map(m=>m.latency||0);
+  const bwData=items.slice(0,50).map(m=>m.throughput||0);
+  _histChart=new Chart(canvas,{type:'line',data:{labels,datasets:[{label:'Latence (ms)',data:latData,borderColor:'#3b82f6',backgroundColor:'#3b82f620',tension:0.4,fill:true,yAxisID:'y'},{label:'Bande (Mbps)',data:bwData,borderColor:'#10b981',backgroundColor:'#10b98120',tension:0.4,fill:false,yAxisID:'y1'}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{type:'linear',position:'left',title:{display:true,text:'ms',color:'#94a3b8'},ticks:{color:'#94a3b8'}},y1:{type:'linear',position:'right',title:{display:true,text:'Mbps',color:'#94a3b8'},ticks:{color:'#94a3b8'},grid:{drawOnChartArea:false}}},plugins:{legend:{labels:{color:'#94a3b8'}}}}});
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const today=new Date().toISOString().split('T')[0];
+  const weekAgo=new Date(Date.now()-7*86400000).toISOString().split('T')[0];
+  document.getElementById('hist-from').value=weekAgo;
+  document.getElementById('hist-to').value=today;
+  loadAgents();loadHistory();
+});
+</script>
+<div id="notificationContainer" class="toast hidden glass rounded-2xl p-4 shadow-2xl"><div class="flex items-start gap-3"><i id="notificationIcon" class="fas fa-info-circle mt-1 text-blue-400"></i><div class="min-w-0 flex-1"><p id="notificationTitle" class="font-bold">Notification</p><p id="notificationMessage" class="mt-1 text-sm text-slate-300">Message</p></div><button onclick="hideNotification()" class="text-slate-400 transition hover:text-white"><i class="fas fa-times"></i></button></div></div>
+<script src="js/auth.js?v=20260306-3"></script><script src="js/qos-dashboard.js?v=20260312-3"></script></body></html>

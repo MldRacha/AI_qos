@@ -1,0 +1,39 @@
+# QoS Supervision System - Python Dependencies
+# Install with: pip install -r requirements.txt
+
+# Web Framework
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+websockets==12.0
+
+# Database
+sqlalchemy==2.0.25
+psycopg2-binary==2.9.9
+
+# Authentication
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+python-multipart==0.0.6
+
+# Data Processing
+numpy==1.26.4
+pandas==2.2.0
+
+# ML (Optional - for LSTM models saved with Keras 3)
+tensorflow-cpu==2.17.0
+keras==3.10.0
+scikit-learn==1.6.1
+
+# Agent Dependencies
+psutil==5.9.8
+requests==2.31.0
+
+# Utilities
+pydantic==2.5.3
+pydantic[email]==2.5.3
+python-dotenv==1.0.0
+
+# Testing (optional)
+pytest==8.0.0
+pytest-asyncio==0.23.3
+httpx==0.26.0
